@@ -1,60 +1,281 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# مسار · MASAR
 
-## About Laravel
+### من المعلومة إلى الفرصة
+**منصة إعلام اقتصادي عربية رقمية متميزة، تنطلق من المملكة العربية السعودية وتخاطب المنطقة والعالم بست لغات.**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)](https://php.net)
+[![Filament](https://img.shields.io/badge/Filament-4-FDAE4B)](https://filamentphp.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Tests](https://img.shields.io/badge/tests-1169_passing-002E24)](#-الجودة-والاختبارات)
+[![Editions](https://img.shields.io/badge/editions-6-C9A063)](#-ست-نسخ-لغوية)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<img src="docs/screenshots/home-ar.jpg" alt="الصفحة الرئيسية لمسار: القصة الكبرى فوق صورة لأفق الرياض، مع شريط الأسواق والأسئلة الثلاثة" width="100%">
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+</div>
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## ✦ الفكرة
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+القارئ الاقتصادي العربي لا تنقصه الأخبار، ينقصه **الفهم**. ومسار مبني ليأخذ القارئ في رحلة واحدة واضحة:
 
-## Laravel Sponsors
+<div align="center">
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**المعلومة ← الفهم ← الفرصة**
 
-### Premium Partners
+</div>
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+كل قصة مهمة في مسار تجيب عن أربعة أسئلة، بهذا الترتيب:
 
-## Contributing
+| | السؤال | ما يجده القارئ |
+|---|---|---|
+| 01 | **ماذا حدث؟** | الخبر نفسه، بدقة وبمصدر موثّق |
+| 02 | **لماذا يهم؟** | السياق والأثر، وهو جوهر وعد المنصة |
+| 03 | **من المتأثر؟** | القطاعات والشركات والأشخاص المعنيون |
+| 04 | **أين الفرصة؟** | ما الذي يمكن للمستثمر ورائد الأعمال أن يفعله الآن |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+الأسئلة الأربعة ليست شعارًا. هي **حقول إلزامية في قاعدة البيانات** وبنية صفحة المقال نفسها، والنظام يرفض نشر قصة لا تجيب عن «لماذا يهم؟».
 
-## Code of Conduct
+> **مسار ليس** وكالة أخبار عاجلة تتسابق على السرعة، ولا مدونة بتصنيفات، ولا لوحة أسعار. مسار منصة تحريرية: إنسان يكتب ويدقق ويعتمد.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 📸 جولة في المنصة
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### الصفحة الرئيسية
+<img src="docs/screenshots/home-ar-full.jpg" alt="الصفحة الرئيسية كاملة: القصة الكبرى، أقسام مسار، السعودية، الأسواق، الأعمال، الفرص، الذكاء الاستثماري، قصص النجاح" width="100%">
 
-## License
+تسعة عشر قسمًا مُحرّرًا: **القصة الكبرى** المتحركة مع أسئلتها الثلاثة، وشريط الأسواق، وأقسام السعودية والأسواق والأعمال والفرص وقصص النجاح. تُركَّب الصفحة من مُنسِّق رئيسية في لوحة التحكم، و**اختيار المحرر يتقدم دائمًا على القواعد الآلية**.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# masar
+### صفحة المقال: الأسئلة الأربعة هي بنية المقال
+<img src="docs/screenshots/article-ar.jpg" alt="صفحة مقال: العنوان فوق صورة، ملخص الثلاثين ثانية، ثم أقسام ماذا حدث ولماذا يهم ومن المتأثر وأين الفرصة، وأرقام مفتاحية، وشركات ذات صلة، ومصادر وتدقيق" width="100%">
+
+ملخص في **30 ثانية**، ثم الأقسام الأربعة بأيقوناتها، و**أرقام مفتاحية** بمصدر وتاريخ لكل رقم، و**شركات ذات صلة** من الرسم البياني للكيانات، وختم **«دُققت المعلومات»** مع قائمة المصادر.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/markets-ar.jpg" alt="صفحة الأسواق: قصة رئيسية، المؤشرات المتابعة، أحدث تغطية الأسواق"><br><b>الأسواق</b>: قراءة في الاتجاهات، لا لوحة أسعار</td>
+<td width="50%"><img src="docs/screenshots/category-ar.jpg" alt="صفحة قسم السعودية والأسواق"><br><b>صفحات الأقسام</b>: تخطيط يتكيف مع حجم المحتوى</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/company-ar.jpg" alt="صفحة شركة تجمع كل تغطية مسار عنها"><br><b>صفحات الشركات</b>: كل ما كُتب عن الشركة في مكان واحد</td>
+<td><img src="docs/screenshots/opportunities-ar.jpg" alt="صفحة الفرص: مناقصات ورخص وتمويل"><br><b>الفرص</b>: مناقصات وتراخيص وجولات تمويل</td>
+</tr>
+</table>
+
+### على الجوال أولًا
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/home-mobile.jpg" alt="الرئيسية على شاشة جوال" width="300"></td>
+<td width="50%" align="center"><img src="docs/screenshots/article-mobile.jpg" alt="صفحة مقال على شاشة جوال" width="300"></td>
+</tr>
+</table>
+
+### 🌍 ست نسخ لغوية
+العربية هي الأصل، ومعها **English · Français · हिन्दी · اردو · 简体中文**، كلها منشورة. لكل نسخة رابطها الخاص (`/ar` و`/en` و`/fr` و`/hi` و`/ur-pk` و`/zh-hans`)، وخطها المناسب (النستعليق للأردية، والدِّيوَناغَري للهندية، والهان للصينية)، واتجاهها من اليمين أو من اليسار.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/home-en.jpg" alt="النسخة الإنجليزية"><br>English</td>
+<td width="50%"><img src="docs/screenshots/home-ur.jpg" alt="النسخة الأردية بخط النستعليق"><br>اردو: نستعليق ومن اليمين إلى اليسار</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/home-fr.jpg" alt="النسخة الفرنسية"><br>Français</td>
+<td><img src="docs/screenshots/home-zh.jpg" alt="النسخة الصينية المبسطة"><br>简体中文</td>
+</tr>
+</table>
+
+### غرفة الأخبار: لوحة التحرير
+<img src="docs/screenshots/admin-dashboard.jpg" alt="لوحة التحرير: مراحل مسار التحرير وعدد المواد في كل مرحلة، وجدول المواد المحجوبة ببوابة النشر وسبب الحجب" width="100%">
+
+لوحة تحكم عربية من اليمين إلى اليسار، مبنية على Filament، وتعمل بالست لغات. تعرض كل مرحلة من مسار التحرير، والمواد **المحجوبة ببوابة النشر** مع سبب الحجب بلغة واضحة.
+
+---
+
+## 🚀 ما تم إنجازه
+
+### المنصة العامة
+- **رئيسية بتسعة عشر قسمًا** مع قصة كبرى متحركة بحركة خفيفة على كرت الشاشة فقط، تحترم تفضيل تقليل الحركة، ولا تؤخر أول رسم للصفحة (LCP).
+- **سبعة أوزان للبطاقات** (`card-article` و`card-story` و`card-lead` و`card-row` و`card-rank` و`card-overlay` والقصة الكبرى)، حتى تبدو الصفحة مُحرَّرة لا مولَّدة.
+- **صفحات** المقالات والأقسام والمواضيع والشركات والأشخاص والكتّاب والفرص والفيديو والأسواق والبحث والنشرة البريدية، إلى جانب صفحات معايير التحرير والخصوصية والشروط.
+- **رسم بياني للمحتوى**: جدول `entity_mentions` متعدد الأشكال يربط كل محتوى بكل كيان (شركة أو شخص أو دولة أو قطاع أو سوق أو موضوع)، فتجمع `/ar/companies/aramco` كل ما كُتب عن الشركة باستعلام واحد.
+- **بحث عربي** يوحّد الهمزات والتاء المربوطة والألف المقصورة في السؤال وفي النص المخزّن.
+- **SEO**: خريطة موقع، وخريطة أخبار، وRSS لكل نسخة، وhreflang لا يشير إلا إلى ترجمات موجودة فعلًا، وJSON-LD، وبطاقات مشاركة اجتماعية بصيغة JPEG.
+- **فيديو ذاتي الاستضافة** و**YouTube خلف واجهة**: لا يصل أي طلب لطرف ثالث قبل أن يضغط القارئ.
+
+### غرفة الأخبار
+- **14 حالة في مسار التحرير**: فكرة ← تكليف ← بحث ← كتابة ← تدقيق معلومات ← مراجعة المحرر ← SEO ← جاهزة ← مجدولة ← منشورة، ومعها حالات المراجعة والتعليق والرفض والأرشفة. كل انتقال يمر عبر `TransitionArticleStatus` الذي يتحقق من الصلاحية ويطلق حدثًا ويسجّل أثرًا في سجل التدقيق.
+- **بوابة نشر** تُدار من الإعدادات، ولا يُنشر مقال بدونها:
+  ملخص من 2 إلى 5 نقاط · مصدر برابط · صورة رئيسية بنص بديل · اجتياز تدقيق المعلومات · فقرة «لماذا يهم؟» · اسم الراعي لأي محتوى مدفوع.
+- **صلاحيات وأدوار** (رئيس تحرير، محرر، كاتب، مدقق معلومات…) بسياسة على كل مورد، و**تحقق ثنائي** إلزامي لكل من يملك صلاحية النشر.
+- **صندوق الاستخبارات**: مراقبة المصادر التي تنشر خلاصات، مع إزالة التكرار وتصنيف الأهمية. النص الخام داخلي ولا يظهر للقارئ أبدًا.
+- **مُنسِّق الرئيسية** و**مكتبة وسائط** على تخزين سحابي متوافق مع S3 (Cloudflare R2)، تنتج كل صورة بصيغتي WebP وJPEG.
+- **نشرة بريدية** بتأكيد مزدوج وإلغاء اشتراك آمن.
+
+### النزاهة التحريرية مكتوبة في الكود
+- **كل رقم سوقي يكتبه محرر**، ومعه تاريخ ومصدر. إذا غاب التاريخ اختفت الأرقام كلها بدل أن توحي بأنها مباشرة. لا يُكتب أي رقم ثابت داخل القوالب، ويوجد اختبار يتحقق من ذلك.
+- **الرسم البياني لا يبالغ**: الخطوط تُقاس بالنسبة لمستواها، فيبدو الأصل المستقر مستقرًا.
+- **المحتوى المدفوع مُعلَن على كل سطح**، ويفشل البناء إذا أُضيفت بطاقة جديدة بدون شارة الإفصاح.
+- **الصور التعبيرية** مُعلَّمة في قاعدة البيانات، ولا يمكن إرفاقها بمقال كأنها توثيق لحدث.
+- **كل صورة منسوبة** إلى مصوّرها.
+
+### الأداء وإمكانية الوصول
+- صفحات تُرسم على الخادم بـ Blade وAlpine.js، بلا SPA.
+- صورة واحدة فقط تُحمَّل مبكرًا في كل صفحة، وكل الصور الأخرى تُحمَّل عند الحاجة، و`srcset` لا يعرض إلا المقاسات المفيدة فعلًا.
+- `content-visibility` على الأقسام البعيدة: من 30 صورة و2 ميغابايت إلى 5 صور و560 كيلوبايت عند الفتح الأول.
+- تباين ألوان **مقاس ومختبر آليًا** لكل رمز في الهوية البصرية، وأهداف لمس لا تقل عن 24×24، وحلقة تركيز ظاهرة على كل عنصر، وأرقام عربية غربية (0-9).
+
+---
+
+## 🏗️ البنية
+
+```mermaid
+flowchart LR
+    R[Route] --> M[Middleware] --> FR[Form Request] --> C[Controller<br/>رفيع]
+    C --> A[Action<br/>عملية واحدة]
+    A --> Q[Model / Query]
+    A --> E((Event))
+    E --> L1[مسح الكاش]
+    E --> L2[إعادة الفهرسة]
+    E --> L3[سجل التدقيق]
+    E --> L4[النشرة]
+    Q --> V[Blade View]
+```
+
+- **بنية موجّهة بالإجراءات**: كل عملية عمل لها Action واحد، مثل `PublishArticle` و`TransitionArticleStatus` و`IngestSourceItem`. الـ Controllers لا تتجاوز ~30 سطرًا.
+- **الأحداث** تتولى الآثار الجانبية للنشر، و**المهام المؤجلة** تتولى كل عمل بطيء عبر Redis وHorizon.
+- **ترجمة مختلطة عن قصد**: المحتوى التحريري صف لكل لغة مربوط بـ `translation_group_id`، والبيانات المنظَّمة جداول ترجمة، حتى لا ينكسر الرسم البياني.
+
+<details>
+<summary><b>الأرقام</b></summary>
+
+| | العدد |
+|---|---|
+| Actions | 33 |
+| Models | 39 |
+| Filament resources (ملفات) | 66 |
+| مكونات Blade | 83 |
+| Migrations | 75 |
+| ملفات الاختبار | 116 |
+| الاختبارات | **1169** (13,423 تحققًا) |
+
+</details>
+
+### التقنيات
+
+| الطبقة | التقنية |
+|---|---|
+| الإطار | Laravel 12 · PHP 8.4 |
+| الواجهة العامة | Blade · Tailwind CSS 4 · Alpine.js · Vite |
+| لوحة التحكم | Filament 4 (Livewire) بهوية مسار ومن اليمين إلى اليسار |
+| قاعدة البيانات | MySQL 8 |
+| الكاش والطوابير والجلسات | Redis · Laravel Horizon |
+| الوسائط | Spatie Media Library · Cloudflare R2 |
+| الصلاحيات والتدقيق | Spatie Permission · Spatie Activitylog |
+| الاختبارات | Pest |
+| الخطوط | Readex Pro · IBM Plex Sans Arabic، مستضافة ذاتيًا ومُقلَّصة |
+
+---
+
+## ⚙️ التشغيل محليًا
+
+**المتطلبات:** PHP 8.4+ · Composer · Node 20+ · MySQL 8 · Redis (مع امتداد `phpredis`) · `ffmpeg` (اختياري، لفيديو العرض التجريبي)
+
+```bash
+git clone https://github.com/m77mdabdo/masar.git && cd masar
+composer install
+npm install && npm run build
+
+cp .env.example .env
+php artisan key:generate
+# اضبط في .env:
+#   DB_CONNECTION=mysql و DB_DATABASE=masar
+#   CACHE_STORE=redis و QUEUE_CONNECTION=redis و SESSION_DRIVER=redis
+#   APP_URL=http://127.0.0.1:8000
+
+php artisan migrate --seed      # محتوى تجريبي كامل بالست لغات
+php artisan storage:link
+php artisan serve
+```
+
+ثم افتح `http://127.0.0.1:8000/ar` للموقع و`/admin` للوحة التحرير.
+
+> تتطلب اختبارات المنصة قاعدة MySQL باسم `masar_test`، لأن SQLite لا يتصرف بنفس الطريقة مع الأنواع والفهارس المركبة.
+
+---
+
+## ✅ الجودة والاختبارات
+
+```bash
+php artisan test > /tmp/suite.txt 2>&1   # لا تمرّر المخرجات عبر pipe
+php artisan masar:decay                    # فحص سريع لما قد يكون تعطّل بصمت
+```
+
+الاختبارات لا تكتفي بالنتيجة، بل **تحمي القواعد نفسها**. هذه بعض الثوابت التي يفشل البناء إذا انكسرت:
+
+- كل مورد في لوحة التحكم له سياسة صلاحيات، والاختبار يمر على الموارد الموجودة على القرص، لا على قائمة مكتوبة يدويًا.
+- كل بطاقة تحمل شارة الإفصاح عن المحتوى المدفوع.
+- لا نص عربي ثابت داخل قوالب الواجهة، وكل مفتاح موجود في الست لغات بنفس المتغيرات.
+- لا أرقام سوقية مكتوبة يدويًا داخل القوالب.
+- لا `focus:outline-none`، ولا ملف في المستودع يتجاوز حد الحجم.
+- معدّل محاولات تسجيل الدخول **يُختبر بالرفض الفعلي** لا بقراءة الكود.
+
+`masar:decay` يقرأ الصفحة المعروضة فعلًا مقابل الكاش الحقيقي، ويتحقق من الطوابير وتدفقات العمل الأساسية وأن كل نموذج عام يرسل إلى مسار موجود.
+
+---
+
+## 🗺️ خارطة الطريق
+
+| | البند |
+|---|---|
+| ✅ | البنية التحريرية الكاملة ومسار التحرير وبوابة النشر |
+| ✅ | الرئيسية والمقالات والأقسام والكيانات والفرص والأسواق والفيديو |
+| ✅ | ست نسخ لغوية للواجهة والمحتوى ولوحة التحكم |
+| ✅ | صندوق الاستخبارات ومراقبة المصادر |
+| ✅ | الأمان: سياسات وتحقق ثنائي وCSP وتحديد معدل المحاولات |
+| ✅ | إمكانية الوصول وفق WCAG 2.2 والأداء |
+| 🔜 | **مراجعة لغوية بشرية** للنسخ الخمس غير العربية |
+| 🔜 | **Meilisearch** عندما تتجاوز المواد المنشورة ~2,000 |
+| 🔜 | **حسابات القرّاء** والمحتوى المحفوظ |
+| 🔜 | **التقارير** ككيان مستقل بغلاف وملف قابل للتنزيل، و**الأعداد** كسجل حقيقي |
+| 🔜 | **التصحيحات** كآلية منشورة لا كصفحة فقط |
+| 🔜 | **كشف التكرار بحسب الكيانات** بدل التشابه النصي في صندوق الاستخبارات |
+| 🔜 | **البودكاست**، يعود فقط عندما توجد حلقات حقيقية تملأه |
+| 🔜 | **الإعلانات**، خارج نطاق الإطلاق الأول |
+| 🔜 | النشر على خادم الإنتاج (Ubuntu 24.04 · Nginx · PHP-FPM 8.4 · Horizon) |
+
+القائمة الكاملة بأسباب كل بند في [`docs/DEFERRED.md`](docs/DEFERRED.md).
+
+---
+
+## 📚 التوثيق
+
+| الملف | المحتوى |
+|---|---|
+| [`docs/ENGINEERING.md`](docs/ENGINEERING.md) | الدليل الهندسي: القرارات الثابتة، البنية، نموذج البيانات، القواعد غير القابلة للتفاوض |
+| [`docs/DEFERRED.md`](docs/DEFERRED.md) | كل ما لم يُبنَ بعد، ولماذا |
+| [`deploy/RUNBOOK.md`](deploy/RUNBOOK.md) | النشر والنسخ الاحتياطي والاستعادة |
+
+---
+
+<div align="center">
+
+## English
+
+**MASAR** is a premium, Arabic-first business media platform focused on Saudi Arabia, published in six editions (Arabic, English, French, Hindi, Urdu, Simplified Chinese).
+
+Every significant story answers four questions, **What happened → Why it matters → Who is affected → Where the opportunity is**. These questions are required fields in the data model and the structure of the article page, not decoration.
+
+Built with **Laravel 12 · Filament 4 · Blade · Tailwind CSS 4 · Alpine.js · MySQL 8 · Redis**, server-rendered, RTL-first, and covered by **1,169 tests**.
+
+---
+
+> **ملاحظة:** المحتوى الظاهر في الصور محتوى تجريبي لأغراض العرض فقط، والموقع يعرض ذلك صراحة في شريطه العلوي. الأرقام السوقية تجريبية وليست قراءة سوق.
+> <br>Content shown is demo content and is labelled as such on the site.
+
+© مسار · MASAR. جميع الحقوق محفوظة.
+
+</div>
