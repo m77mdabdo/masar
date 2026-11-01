@@ -21,7 +21,7 @@ use Throwable;
 /**
  * Fills a translation draft from its source, through the configured provider.
  *
- * Carries the draft's id, not the model (CLAUDE.md §3): a draft deleted while
+ * Carries the draft's id, not the model (docs/ENGINEERING.md §3): a draft deleted while
  * the job waits is a job with nothing to do, not a ModelNotFoundException.
  *
  * - Unique per draft, so a double click or an overlapping auto-retranslate
@@ -30,7 +30,7 @@ use Throwable;
  * - Three tries with growing backoff; the last failure is recorded on the
  *   draft as `failed` with a message that never quotes content.
  * - A reviewed draft is never overwritten: a person's sign-off outranks any
- *   machine run (CLAUDE.md §5, editorial precedence).
+ *   machine run (docs/ENGINEERING.md §5, editorial precedence).
  * - No text leaves the server unless `masar.translation.allow_external` is
  *   true, whatever provider is bound.
  */

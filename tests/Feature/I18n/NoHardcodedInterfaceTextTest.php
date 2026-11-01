@@ -12,7 +12,7 @@ use Symfony\Component\Finder\Finder;
  * Arabic letters in markup are the signal: Arabic is the source language, so
  * a string typed straight into a view is almost always Arabic. Comments are
  * exempt (they explain editorial logic, in Arabic where that reads better —
- * CLAUDE.md §6), and so is the brand lockup, which is the name «مسار» in
+ * docs/ENGINEERING.md §6), and so is the brand lockup, which is the name «مسار» in
  * every edition.
  */
 function publicTemplates(): Finder

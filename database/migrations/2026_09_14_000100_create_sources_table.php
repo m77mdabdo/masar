@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
  * this whole subsystem is built to avoid, so its state is a first-class part of
  * the row rather than something reconstructed from logs.
  *
- * `type` and `legal_mode` are `string(32)`, never a native ENUM — CLAUDE.md §6.
+ * `type` and `legal_mode` are `string(32)`, never a native ENUM — docs/ENGINEERING.md §6.
  */
 return new class extends Migration
 {

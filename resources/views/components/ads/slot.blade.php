@@ -14,7 +14,7 @@
     <aside class="my-8" aria-label="{{ __('site.ad.label') }}">
         {{-- The label is outside the link and not a prop: an advertisement is
              marked as one whatever the creative says, and a caller cannot turn
-             it off (CLAUDE.md §5). --}}
+             it off (docs/ENGINEERING.md §5). --}}
         <div class="mb-1.5 flex items-baseline justify-between gap-3">
             <span class="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-ink-3">{{ __('site.ad.label') }}</span>
             <span class="truncate text-[0.65rem] text-ink-3">{{ $creative->campaign->advertiser }}</span>

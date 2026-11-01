@@ -88,7 +88,7 @@ it('opens the settings page by asking SettingPolicy, not the permission string',
 // Filament's CanAuthorizeAccess re-runs canAccess() in hydrate on every Livewire
 // request, so these held before the policies were wired — the October audit
 // claimed otherwise and was wrong. Kept because a package protection is
-// unverified until it has been watched refusing (CLAUDE.md §7); an upgrade that
+// unverified until it has been watched refusing (docs/ENGINEERING.md §7); an upgrade that
 // drops the hydrate check fails here.
 
 it('refuses a menu toggle from a user demoted after opening the page', function (): void {

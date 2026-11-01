@@ -12,7 +12,7 @@ namespace App\Enums;
  * wrote ourselves. `FullText` is opt-in per source, retains the publisher's body
  * for a fixed window, and that text is internal for its whole life — it never
  * renders publicly, never appears in a field an editor can copy from, and is
- * never exportable (CLAUDE.md §5).
+ * never exportable (docs/ENGINEERING.md §5).
  */
 enum SourceLegalMode: string
 {

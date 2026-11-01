@@ -7,7 +7,7 @@ namespace App\Support;
 /**
  * One definition of "published", shared by every denormalised counter.
  *
- * CLAUDE.md §5: denormalised counters count published rows only. Two actions
+ * docs/ENGINEERING.md §5: denormalised counters count published rows only. Two actions
  * implemented that rule separately and disagreed — `SyncArticleTopics` checked
  * status, soft-delete and a `published_at` in the past, while
  * `SyncArticleEntities` checked nothing at all and counted drafts as coverage.

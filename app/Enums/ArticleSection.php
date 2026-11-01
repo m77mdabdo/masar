@@ -7,7 +7,7 @@ namespace App\Enums;
 /**
  * The four questions every significant MASAR story answers.
  *
- * CLAUDE.md §1 calls this a data model, not a slogan. It is: a body block
+ * docs/ENGINEERING.md §1 calls this a data model, not a slogan. It is: a body block
  * belongs to one of these, and the article page renders the four in order with
  * the blocks nested inside. A block with no section renders in a general
  * stream — opinion pieces and success stories do not take this shape, and

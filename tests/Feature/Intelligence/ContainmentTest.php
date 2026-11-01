@@ -11,7 +11,7 @@ use App\Services\Intelligence\ParsedItem;
 use Illuminate\Support\Facades\Http;
 
 /**
- * CLAUDE.md §5: raw text ingested from monitored sources is internal only and
+ * docs/ENGINEERING.md §5: raw text ingested from monitored sources is internal only and
  * must never render on the public site.
  *
  * These assert the mechanism as well as the outcome. "No public page currently

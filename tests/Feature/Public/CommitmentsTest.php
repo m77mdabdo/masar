@@ -11,7 +11,7 @@ use App\Support\EntityUrl;
 
 /*
  * R12: a sentence on a public page that describes what the system does owes a
- * test (CLAUDE.md §5). These bind the sentences rewritten in the 2026-10-29
+ * test (docs/ENGINEERING.md §5). These bind the sentences rewritten in the 2026-10-29
  * sweep to the mechanism each one names.
  */
 beforeEach(fn () => HomepageLayout::factory()->create(['is_active' => true]));

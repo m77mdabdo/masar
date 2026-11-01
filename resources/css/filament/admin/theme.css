@@ -9,7 +9,7 @@
  * MASAR admin theme.
  *
  * A default Filament panel looks like every other Filament panel. These tokens
- * come from CLAUDE.md §2 and are the same ones the public site uses, so the
+ * come from docs/ENGINEERING.md §2 and are the same ones the public site uses, so the
  * newsroom works inside the brand rather than beside it.
  */
 @theme {

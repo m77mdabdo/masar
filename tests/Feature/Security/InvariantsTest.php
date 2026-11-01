@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File;
 
 /**
  * Standing security properties, asserted rather than remembered. Each one here
- * is a rule CLAUDE.md states and nothing previously enforced.
+ * is a rule docs/ENGINEERING.md states and nothing previously enforced.
  */
 it('never leaves a model open to mass assignment', function (): void {
     $open = [];
@@ -73,7 +73,7 @@ it('constrains the locale parameter at the router', function (): void {
 
     expect($route->wheres)->toHaveKey('locale')
         // An unconstrained {locale} swallows sitemap.xml, rss.xml and every
-        // sibling route — CLAUDE.md §6.
+        // sibling route — docs/ENGINEERING.md §6.
         ->and($route->wheres['locale'])->toContain('ar');
 });
 

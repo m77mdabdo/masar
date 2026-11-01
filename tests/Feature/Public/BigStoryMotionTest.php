@@ -8,7 +8,7 @@ use Illuminate\View\ComponentAttributeBag;
 
 /**
  * Task 2.10: the big story drifts and advances on its own. The motion itself
- * runs in a browser and is measured there (CLAUDE.md §2). These pin the
+ * runs in a browser and is measured there (docs/ENGINEERING.md §2). These pin the
  * contract the browser relies on, which is where the failures are silent: a
  * drift outside the reduced-motion guard, a live region that reads every
  * auto-advance aloud, a CSS duration drifting away from the JS dwell, or the

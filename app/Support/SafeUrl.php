@@ -11,7 +11,7 @@ namespace App\Support;
  * `->url()` rejects `javascript:` and `data:`, measured. That is the entry
  * point we have today, and it is not the only one a row can arrive through: a
  * seeder, an import, a fixture, a hand-edited column. A rule enforced where the
- * data is typed is not enforced where the data is drawn (CLAUDE.md §7), and the
+ * data is typed is not enforced where the data is drawn (docs/ENGINEERING.md §7), and the
  * cost of being wrong here is a link that runs script when a reader clicks it.
  *
  * Anything that is not http or https comes back null, and the caller renders

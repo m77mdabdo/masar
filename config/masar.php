@@ -129,7 +129,7 @@ return [
         'require_sponsor_name' => true,
 
         // A translated article publishes only once a person has reviewed it.
-        // Machine output is a draft (CLAUDE.md §1: AI assists, a human approves).
+        // Machine output is a draft (docs/ENGINEERING.md §1: AI assists, a human approves).
         'require_translation_review' => true,
 
         'min_summary_points' => 2,

@@ -11,7 +11,7 @@
     rather than an aspiration.
 
     Every sentence here is now in the first person plural and describes what we
-    do. When the corrections feature is built (DEFERRED.md), this page can go
+    do. When the corrections feature is built (docs/DEFERRED.md), this page can go
     back to describing the mechanism — and the sentence that describes it will
     owe a test.
 --}}

@@ -64,7 +64,7 @@ return [
 
         /*
          * Cloudflare R2 speaks S3. Credentials come from the environment only —
-         * CLAUDE.md §5: no keys in code.
+         * docs/ENGINEERING.md §5: no keys in code.
          *
          * `throw` is TRUE here, unlike every other disk. A misconfigured object
          * store does not fail at boot; it fails on the first write, and with

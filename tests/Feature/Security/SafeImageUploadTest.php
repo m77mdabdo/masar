@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Validator;
 
 /*
  * Uploads are judged by their bytes, not their names, and are rebuilt from
- * pixels before anything stores them (CLAUDE.md §5).
+ * pixels before anything stores them (docs/ENGINEERING.md §5).
  */
 function upload(string $bytes, string $name): UploadedFile
 {

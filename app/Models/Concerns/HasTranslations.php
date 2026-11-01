@@ -51,7 +51,7 @@ trait HasTranslations
     /**
      * The name for a template, marked up when it is not in the page's
      * language. A company with no English row renders its Arabic name on an
-     * English page; that is the fallback (CLAUDE.md §4), and it is honest
+     * English page; that is the fallback (docs/ENGINEERING.md §4), and it is honest
      * only if the markup says which language the words are in — otherwise a
      * screen reader reads «مرقاة» in an English voice and the line breaks it
      * as Latin text. Escaped either way.

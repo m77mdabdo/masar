@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * The frame, never the prose.
  *
- * CLAUDE.md §5: everything published is original MASAR writing with attribution
+ * docs/ENGINEERING.md §5: everything published is original MASAR writing with attribution
  * and a link. So a draft made from an inbox item carries the fact that someone
  * published something and where to read it — and not one word of theirs, the
  * headline included.

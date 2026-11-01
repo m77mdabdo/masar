@@ -13,7 +13,7 @@ Fail-fast (`set -Eeuo pipefail`) and safe to re-run. It:
 3. refuses without the committed asset build;
 4. installs Composer dependencies;
 5. puts the site in maintenance, migrates (`--isolated`) and brings it back up;
-6. caches routes, views and events — not config (see DEFERRED.md);
+6. caches routes, views and events — not config (see docs/DEFERRED.md);
 7. syncs the translation review register;
 8. clears the cache;
 9. terminates Horizon so Supervisor restarts it on the new code;

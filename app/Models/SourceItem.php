@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * The raw envelope from a publisher. Internal for its whole life.
  *
- * CLAUDE.md §5: raw text ingested from monitored sources never renders on the
+ * docs/ENGINEERING.md §5: raw text ingested from monitored sources never renders on the
  * public site. Nothing under `app/Http/Controllers/Web` may touch this model,
  * and a test asserts it.
  */

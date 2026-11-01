@@ -8,7 +8,7 @@ use Filament\Auth\Pages\Login;
 use function Pest\Livewire\livewire;
 
 /**
- * CLAUDE.md §5 requires login to be rate limited. It is — by Filament's own
+ * docs/ENGINEERING.md §5 requires login to be rate limited. It is — by Filament's own
  * `rateLimit(5)` inside the Login page, not by anything we wrote. A package
  * default is exactly the kind of guarantee this project has twice found
  * inverted, so it is measured here rather than read out of the vendor
@@ -38,7 +38,7 @@ it('locks out a sixth failed login attempt', function (): void {
 
 it('sends no more than two password-reset emails a minute, however often it is asked', function (): void {
     // Filament's rateLimit(2) on the request page, watched refusing rather
-    // than read out of vendor/ (CLAUDE.md §7).
+    // than read out of vendor/ (docs/ENGINEERING.md §7).
     \Illuminate\Support\Facades\Notification::fake();
     // A staff account: the panel sends resets only to users who may use it.
     $user = staff('writer');

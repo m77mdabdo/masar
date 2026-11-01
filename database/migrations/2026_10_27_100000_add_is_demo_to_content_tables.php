@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * it before this database becomes production.
  *
  * One migration for every table, against the one-table-per-file convention
- * (CLAUDE.md §6), on the owner's explicit instruction: the flag is one decision
+ * (docs/ENGINEERING.md §6), on the owner's explicit instruction: the flag is one decision
  * applied everywhere, and splitting it would let a table be missed.
  *
  * Translation tables and pivots carry no flag: each cascades from a parent

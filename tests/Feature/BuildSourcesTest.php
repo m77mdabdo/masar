@@ -6,7 +6,7 @@ declare(strict_types=1);
  * The public stylesheet is built from markup, not from documentation.
  *
  * Tailwind v4 scans every file git does not ignore unless told otherwise, and
- * for months CLAUDE.md, REPORT.md and the test files contributed class names to
+ * for months docs/ENGINEERING.md, REPORT.md and the test files contributed class names to
  * the bundle — including a `focus:outline-none` rule the project forbids. The
  * build was not reproducible from the source it claimed to be built from.
  */

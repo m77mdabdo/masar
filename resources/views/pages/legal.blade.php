@@ -13,7 +13,7 @@
 @endphp
 {{--
     Privacy, terms and cookies. They describe what the code does and nothing
-    more (CLAUDE.md §5): no certification, no retention period nobody set, no
+    more (docs/ENGINEERING.md §5): no certification, no retention period nobody set, no
     legal entity nobody named. The cookie table is App\Support\SiteCookies,
     which a test compares with the cookies a real response sets.
 --}}

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\URL;
  * The newsletter is the only write a reader can make, and for months the form
  * rendered as `method="GET"` with no action — it looked finished, submitted
  * nowhere, and stored nothing. That failure mode is silence, so these tests
- * assert the mechanism and not only the outcome (CLAUDE.md §7).
+ * assert the mechanism and not only the outcome (docs/ENGINEERING.md §7).
  */
 beforeEach(function (): void {
     Notification::fake();

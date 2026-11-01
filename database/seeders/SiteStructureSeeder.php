@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
  * the pre-seed baseline the purge is proved against.
  *
  * Every slug here is chosen, not generated: these appear in URLs and are
- * editorial decisions (CLAUDE.md §2).
+ * editorial decisions (docs/ENGINEERING.md §2).
  */
 class SiteStructureSeeder extends Seeder
 {

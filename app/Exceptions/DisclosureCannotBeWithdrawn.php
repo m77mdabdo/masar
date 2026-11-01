@@ -12,7 +12,7 @@ use RuntimeException;
  *
  * The advertise page tells advertisers and readers that the label cannot be
  * taken off after publication. That sentence is a claim of prevention, so it
- * owes this guard — the rule in CLAUDE.md §5 under "What the site claims about
+ * owes this guard — the rule in docs/ENGINEERING.md §5 under "What the site claims about
  * itself".
  */
 class DisclosureCannotBeWithdrawn extends RuntimeException

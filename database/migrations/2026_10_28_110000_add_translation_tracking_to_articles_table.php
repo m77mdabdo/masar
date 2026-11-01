@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 /*
  * A translation is an article row of its own in the source's translation
- * group (CLAUDE.md §4: one row per locale). These columns record where it
+ * group (docs/ENGINEERING.md §4: one row per locale). These columns record where it
  * came from and how far it has got.
  *
  * - source_article_id: the version it was translated from. NULL is an
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * (translation_group_id, locale) becomes unique: two French versions of one
  * story is the duplicate the brief forbids. It covers translation_group_id as
- * a left prefix, so the old single-column index goes (CLAUDE.md §6).
+ * a left prefix, so the old single-column index goes (docs/ENGINEERING.md §6).
  */
 return new class extends Migration
 {

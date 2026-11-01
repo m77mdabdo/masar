@@ -1,6 +1,6 @@
 /*
  * source(none) turns off Tailwind v4's automatic detection, which scans every
- * file git does not ignore. With it on, CLAUDE.md, REPORT.md and the test
+ * file git does not ignore. With it on, docs/ENGINEERING.md, REPORT.md and the test
  * files fed class names into the public bundle — a forbidden
  * `focus:outline-none` rule among them — so the CSS depended on documentation
  * and was not reproducible from the source it is built from. The three paths
@@ -14,7 +14,7 @@
 @source '../../app/View';
 
 /*
- * MASAR design tokens — CLAUDE.md §2.
+ * MASAR design tokens — docs/ENGINEERING.md §2.
  *
  * Components consume these names and never a hex value, so a palette change is
  * one edit here rather than a search across every template.
@@ -405,7 +405,7 @@
      * subject the crop was framed around rather than on the box's centre.
      * Below 1.0 would expose the stage edges; the keyframes never go there.
      * The figures that justify 1.04 (framing at both ends, contrast at start,
-     * middle and end) are in CLAUDE.md §2.
+     * middle and end) are in docs/ENGINEERING.md §2.
      */
     @media (prefers-reduced-motion: no-preference) {
         [data-carousel] .hero-photo {

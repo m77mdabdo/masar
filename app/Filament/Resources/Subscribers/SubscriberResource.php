@@ -76,7 +76,7 @@ class SubscriberResource extends Resource
                     ->badge()
                     // `$state`, not a name of our own: evaluate() resolves by
                     // name first, and an unrecognised one silently resolves
-                    // from the container instead of failing (CLAUDE.md §6).
+                    // from the container instead of failing (docs/ENGINEERING.md §6).
                     ->formatStateUsing(fn (SubscriberStatus $state): string => $state->label())
                     ->color(fn (SubscriberStatus $state): string => match ($state) {
                         SubscriberStatus::Confirmed => 'success',

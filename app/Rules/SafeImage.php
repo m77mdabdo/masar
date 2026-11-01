@@ -10,7 +10,7 @@ use Illuminate\Http\UploadedFile;
 
 /**
  * An uploaded image is checked and then rebuilt before anything stores it
- * (CLAUDE.md §5: verify the real type, re-encode images).
+ * (docs/ENGINEERING.md §5: verify the real type, re-encode images).
  *
  * - The file's own first bytes must be a JPEG, PNG or WebP signature: the
  *   extension and the browser's claimed type are not trusted, so a script

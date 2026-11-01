@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\View\ComponentAttributeBag;
 
 /**
- * The article page's only inverted ground. CLAUDE.md §5: a number the product
+ * The article page's only inverted ground. docs/ENGINEERING.md §5: a number the product
  * cannot verify must be labelled, dated, attributed, and must disappear rather
  * than degrade when its basis is missing — if it cannot meet all four, it does
  * not render.

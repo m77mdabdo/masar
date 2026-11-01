@@ -10,7 +10,7 @@ use App\Models\Media;
 | Only the keys we actually decide on. Everything else stays on the package
 | default so an upgrade can change it without us noticing a stale copy.
 |
-| `disk_name` is the one that matters: CLAUDE.md §2 locks media to object
+| `disk_name` is the one that matters: docs/ENGINEERING.md §2 locks media to object
 | storage, so production sets MEDIA_DISK=r2 and the app server never holds a
 | byte of it. Locally it resolves to the `media` disk under storage/app/public
 | so `storage:link` can serve it without an R2 account.

@@ -8,7 +8,7 @@
     the masthead's is read from settings: here there may be no settings to read.
 
     It claims nothing about what happens next. "We have been notified" would be
-    a sentence about a system this page cannot see (CLAUDE.md §5).
+    a sentence about a system this page cannot see (docs/ENGINEERING.md §5).
 --}}
 @php
     $locale = \App\Support\ErrorPageLocale::apply(request());

@@ -1,6 +1,6 @@
 @props(['variant' => 'primary', 'href' => null, 'size' => 'md'])
 @php
-    // The mint accent is never a button fill — CLAUDE.md §2.
+    // The mint accent is never a button fill — docs/ENGINEERING.md §2.
     $classes = [
         'primary' => 'bg-g-900 text-cream hover:bg-g-700',
         'secondary' => 'bg-transparent text-g-900 border border-line hover:border-g-600',

@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * - 'unsafe-eval' — Alpine's standard build evaluates its expressions. The
  *   CSP build would remove it at the cost of rewriting every x-data; noted in
- *   DEFERRED.md rather than done silently.
+ *   docs/DEFERRED.md rather than done silently.
  * - style-src-attr 'unsafe-inline' — inline style attributes (`--focal`, the
  *   carousel's hidden slides). Style *elements* stay 'self' only.
  * - img/media: 'self' plus the media disk's own host (R2 in production).

@@ -29,7 +29,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Media does not live in the repository. CLAUDE.md §5 says a photograph the
+# Media does not live in the repository. docs/ENGINEERING.md §5 says a photograph the
 # site can use is a Media Library record on object storage, not a file on disk,
 # and the same is true of video: a 4K master is a master, not something a
 # browser should ever download. `public/images/` holds web-delivery renditions

@@ -79,7 +79,7 @@
             @endif
         </div>
 
-        {{-- The photograph's credit (CLAUDE.md §5: credit every photograph).
+        {{-- The photograph's credit (docs/ENGINEERING.md §5: credit every photograph).
              The footer told readers each photo is credited on its story page,
              and for the hero — the one photograph every story has — it was
              not. The media record's credit wins over the article's copy.

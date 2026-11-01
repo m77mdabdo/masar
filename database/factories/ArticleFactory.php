@@ -86,7 +86,7 @@ class ArticleFactory extends Factory
      * Two key numbers whose value matches its label, each carrying a source and
      * an "as of" date.
      *
-     * All four parts are required by CLAUDE.md §5 — labelled, dated,
+     * All four parts are required by docs/ENGINEERING.md §5 — labelled, dated,
      * attributed, and gone rather than degraded when the basis is missing — and
      * the renderer drops any entry short of them.
      *

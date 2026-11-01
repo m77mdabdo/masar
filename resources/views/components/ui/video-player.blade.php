@@ -27,7 +27,7 @@
      * comes from the caller, or from the clip's own alt, or from the poster's —
      * the poster shows the same footage, so its description is the right
      * fallback. Never the filename: that fails the same rule for video as
-     * CLAUDE.md §5 already states for images.
+     * docs/ENGINEERING.md §5 already states for images.
      */
     // instanceof on both, not just the poster: callers hand this component
     // anything with a getUrl(), and a null-safe call still fatals on an object

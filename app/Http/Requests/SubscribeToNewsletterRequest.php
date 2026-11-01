@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
  * The first Form Request in this codebase, and the shape the rest should take.
  *
  * Until now the only external input on the public site was a search string, so
- * CLAUDE.md §5's rule sat unmet without consequence. A POST changes that: this
+ * docs/ENGINEERING.md §5's rule sat unmet without consequence. A POST changes that: this
  * is the first place a stranger's input reaches a write.
  *
  * The honeypot lives here rather than in the action because it is a property of

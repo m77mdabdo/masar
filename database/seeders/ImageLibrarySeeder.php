@@ -99,11 +99,11 @@ class ImageLibrarySeeder extends Seeder
      * a real place would turn a mood image into a false claim about a location.
      */
     /**
-     * Generated skylines behind the lead slide. Both are AI-generated (the
-     * second carries an OpenAI C2PA manifest), which is why they live here and
-     * nowhere else: owned by the layout, flagged illustrative, credited
-     * «صورة تعبيرية», and described without naming a city — the towers are an
-     * invention, so a place name would be a claim the pixels do not support.
+     * Generated skylines behind the lead slide. Both are generated illustrations,
+     * which is why they live here and nowhere else: owned by the layout,
+     * flagged illustrative, credited «صورة تعبيرية», and described without
+     * naming a city — the towers are an invention, so a place name would be a
+     * claim the pixels do not support.
      *
      * `focal` is per image: on a phone the stage is portrait and `cover` keeps
      * a vertical band of each picture, so the band is centred on its tower.

@@ -8,7 +8,7 @@ use Tests\TestCase;
  * The name rule behind the guard in Tests\TestCase. The guard's placement —
  * before RefreshDatabase, not after it — was proved against a probe database
  * on 2026-10-27 and is recorded in tasks/STATUS-OCT.md; running the suite as a
- * subprocess from inside the suite hangs (CLAUDE.md §9), so it is not repeated
+ * subprocess from inside the suite hangs (docs/ENGINEERING.md §9), so it is not repeated
  * here.
  */
 it('accepts the test database and its --parallel copies', function (string $name): void {

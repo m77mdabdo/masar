@@ -33,7 +33,7 @@ use UnitEnum;
  * The editorial inbox.
  *
  * Built on IntelligenceItem and not on SourceItem, deliberately. SourceItem
- * holds the publisher's own prose, and CLAUDE.md §5 says that text is internal
+ * holds the publisher's own prose, and docs/ENGINEERING.md §5 says that text is internal
  * for its whole life — never rendered publicly, and never placed in a Filament
  * field an editor can copy from. IntelligenceItem carries only facts about the
  * publication plus our own writing, which is exactly what a triage queue needs

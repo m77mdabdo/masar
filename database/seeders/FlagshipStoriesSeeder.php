@@ -44,7 +44,7 @@ use Illuminate\Database\Seeder;
  * - Nobody is quoted. A fabricated quote under a real-sounding name survives a
  *   screenshot without the label that says it is fictional.
  * - Each article passes the publish gate through PublishArticle, not around it.
- * - Slugs are chosen, not generated (CLAUDE.md §2).
+ * - Slugs are chosen, not generated (docs/ENGINEERING.md §2).
  *
  * The figures agree with each other across articles and with the sample data
  * grid in MarketFiguresSeeder: Zayzafoon Sands reaches 420 MW (120 + 300),

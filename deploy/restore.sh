@@ -5,7 +5,7 @@
 # A raw SQL import runs no application code, so nothing flushes the caches the
 # previous contents left behind. That is how a populated database ended up being
 # served through an empty cached snapshot with no main navigation and no market
-# ticker, for hours, with every test passing. CLAUDE.md §9 carries the rule; this
+# ticker, for hours, with every test passing. docs/ENGINEERING.md §9 carries the rule; this
 # script is the rule made executable.
 #
 #   usage:  deploy/restore.sh /var/backups/masar/masar-....sql.gz [--force]

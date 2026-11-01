@@ -74,7 +74,7 @@ it('opens a draft in the same translation group without touching the source', fu
         ->and($draft->slug)->toBe($source->slug)
         ->and($source->fresh()->only(['title', 'locale', 'status', 'translation_group_id']))->toBe($before);
 
-    // Scalars only on the queue (CLAUDE.md §3).
+    // Scalars only on the queue (docs/ENGINEERING.md §3).
     Queue::assertPushed(TranslateArticle::class, fn (TranslateArticle $job): bool => $job->draftId === $draft->id);
 });
 
@@ -215,7 +215,7 @@ it('only accepts text written in the target edition’s script', function (strin
 
 it('reaches every translation rule through the buttons an editor actually presses', function (): void {
     // The policy methods are only protection if something calls them
-    // (CLAUDE.md §7). This is the path a user takes.
+    // (docs/ENGINEERING.md §7). This is the path a user takes.
     Queue::fake();
     $writer = staff('writer');
     $source = sourceArticle();

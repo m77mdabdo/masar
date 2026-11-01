@@ -2,7 +2,7 @@
 
 {{-- This page names nobody until there is somebody real to name. Listing the
      demo people here would invent a masthead of staff for a real brand, which
-     is the fabrication rule in CLAUDE.md §5 applied to people rather than to
+     is the fabrication rule in docs/ENGINEERING.md §5 applied to people rather than to
      quotes. `people.is_expert` is never seeded true, so in demo the list below
      is empty and the page says why. --}}
 <x-layout.public :title="__('pages.team.title')" :description="__('pages.team.description')">

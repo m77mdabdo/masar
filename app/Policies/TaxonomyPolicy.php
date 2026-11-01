@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * newsroom's own reference data, edited by whoever may edit anyone's article —
  * and `CompanyPolicy` and `OpportunityPolicy` were two verbatim copies of it
  * before this existed. A rule with more than one implementation has no
- * implementation (CLAUDE.md §6).
+ * implementation (docs/ENGINEERING.md §6).
  *
  * Registered per model in AppServiceProvider rather than discovered by name,
  * because convention discovery would want eight near-empty files to say one

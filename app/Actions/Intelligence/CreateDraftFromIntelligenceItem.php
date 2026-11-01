@@ -23,7 +23,7 @@ use RuntimeException;
  * publisher published something, where to read it, and who is writing about it.
  * What does not carry over is a single word of theirs: not the body, which is
  * internal for its whole life, and not the headline either. MASAR's headline is
- * MASAR's writing (CLAUDE.md §5), so the draft opens with a placeholder that
+ * MASAR's writing (docs/ENGINEERING.md §5), so the draft opens with a placeholder that
  * says out loud it needs one rather than a borrowed line an editor might leave
  * in by accident.
  *

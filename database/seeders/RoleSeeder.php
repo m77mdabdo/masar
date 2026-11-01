@@ -84,7 +84,7 @@ class RoleSeeder extends Seeder
         // which gated nothing anywhere in the codebase — there is no media
         // library surface for it to gate — so the role editor offered a
         // checkbox that granted no capability. Removed rather than left as a
-        // promise; a media library resource is in DEFERRED.md and brings the
+        // promise; a media library resource is in docs/DEFERRED.md and brings the
         // permission back with something behind it.
         'social' => [
             'article.view',

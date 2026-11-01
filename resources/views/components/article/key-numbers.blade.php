@@ -3,7 +3,7 @@
     /*
      * A number the product cannot verify must be labelled, dated, attributed,
      * and must disappear rather than degrade when its basis is missing
-     * (CLAUDE.md §5). This band is where that rule bites hardest: it is the
+     * (docs/ENGINEERING.md §5). This band is where that rule bites hardest: it is the
      * article page's only inverted ground, which is the design saying "these
      * are the figures the story turns on".
      *

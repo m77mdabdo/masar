@@ -62,7 +62,7 @@ models it as a separate row rather than a translated column.
 ## Reader accounts
 
 Not built and **not scaffolded** — there is no `reader` guard in
-`config/auth.php`, contrary to what CLAUDE.md §2 claimed until an audit checked.
+`config/auth.php`, contrary to what docs/ENGINEERING.md §2 claimed until an audit checked.
 When they are built, the guard is the first thing to add.
 
 ## Entity-aware deduplication
@@ -177,7 +177,7 @@ now clears it.
 
 ## Homepage LCP
 
-Recorded in CLAUDE.md §9 as **superseded pending a clean re-measure**. The
+Recorded in docs/ENGINEERING.md §9 as **superseded pending a clean re-measure**. The
 3685 ms figure and the 2053 ms re-measure disagree, and every page moved by a
 similar amount on the same machine in one session, so neither is trustworthy
 until one clean run from the production server replaces the row. The reasoning
@@ -308,14 +308,14 @@ arched tower at the focal point already used:
   offers one image at several widths, not several frames.
 - Three media records per backdrop, or three conversions of one record.
 - New `focal` custom properties.
-- The contrast table in CLAUDE.md §2, re-measured, because the ground under the
+- The contrast table in docs/ENGINEERING.md §2, re-measured, because the ground under the
   text changes.
 
 The rules on illustrative media stand unchanged: `is_illustrative`, credited
 «صورة تعبيرية», alt text that names no city.
 
 **Article photographs.** Out of scope for this fix by nature. The share of
-each one visible at each width is in CLAUDE.md §2. The two clipped subjects
+each one visible at each width is in docs/ENGINEERING.md §2. The two clipped subjects
 found in Task 2.11 are a per-image focal-point fix, not a stage fix:
 - slide 2's right-hand tower at 768;
 - slide 3's notebook on phones.
@@ -351,7 +351,7 @@ structured labels, the translation workflow and its gate. What is left, measured
   understandable but not idiomatic («400亿») — corrected 2026-10-29: amounts
   are grouped in 亿/万, values unchanged. Names: every Hindi, Urdu and Chinese
   spelling of the demo companies, people and sponsors still wants a person
-  (no record exists beyond the Latin slug); see LOCALIZATION_AUDIT.md.
+  (no record exists beyond the Latin slug); see the localization audit.
 - **New content after the seed.** A story written today in Arabic has no
   translation until someone makes one: the provider seam has only the null
   driver, so `CreateTranslationDraft` produces an untranslated draft for a

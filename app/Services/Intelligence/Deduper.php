@@ -93,7 +93,7 @@ final class Deduper
         $max = (int) config('masar.intelligence.dedup.simhash_max_distance', 16);
 
         // Hamming distance is not expressible in SQL, so the window is narrowed
-        // in SQL first and compared in memory — CLAUDE.md §5. The window is
+        // in SQL first and compared in memory — docs/ENGINEERING.md §5. The window is
         // hours, not rows, so this stays bounded as volume grows.
         $candidates = $this->base($item)
             ->with('sourceItem:id,title_simhash')

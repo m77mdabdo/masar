@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * The five-minute pulse check at the end of a task (CLAUDE.md §7).
+ * The five-minute pulse check at the end of a task (docs/ENGINEERING.md §7).
  *
  * It exists because detail work hides decay. A subscribe form sat on every page
  * of the public site as `method="GET"` with no action for six sessions while
@@ -92,7 +92,7 @@ class DecayCheck extends Command
      * 0% CPU because something spawned during the run inherits stdout and
      * outlives Pest, so the reader never sees EOF. Laravel's Process::run()
      * captures output exactly that way, so any shelling out from here hangs
-     * too. See the pipe row in CLAUDE.md §9.
+     * too. See the pipe row in docs/ENGINEERING.md §9.
      *
      * The suite is one short command. The report carries its result beside
      * this table.
@@ -332,7 +332,7 @@ class DecayCheck extends Command
             $active = DB::table('sources')->where('is_active', true)->get(['last_success_at', 'poll_frequency_minutes']);
 
             // Polling is off until the crawler's contact details resolve
-            // (CLAUDE.md §5). Off means nothing is polled, so there is nothing
+            // (docs/ENGINEERING.md §5). Off means nothing is polled, so there is nothing
             // to observe — which is not the same as healthy.
             if (! config('masar.intelligence.polling_enabled')) {
                 return ['SKIP', "polling disabled — {$active->count()} active sources, none polled"];

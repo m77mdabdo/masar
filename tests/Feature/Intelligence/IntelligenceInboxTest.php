@@ -42,7 +42,7 @@ it('lists what the pipeline found', function (): void {
 });
 
 it('never renders the publisher prose it was built to keep internal', function (): void {
-    // CLAUDE.md §5: raw body text is internal for its whole life, and must not
+    // docs/ENGINEERING.md §5: raw body text is internal for its whole life, and must not
     // sit in a Filament field an editor can copy from. This is why the inbox is
     // built on IntelligenceItem and not on SourceItem.
     $this->actingAs(staff('editor'));

@@ -271,7 +271,7 @@ class ArticleForm
 
                 /*
                  * All four fields are required because the renderer drops any
-                 * entry short of them (CLAUDE.md §5). Making them optional here
+                 * entry short of them (docs/ENGINEERING.md §5). Making them optional here
                  * would let an editor fill a figure that silently never appears
                  * — worse than refusing it, because the refusal is invisible.
                  */

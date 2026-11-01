@@ -43,7 +43,7 @@ if (config('masar.intelligence.polling_enabled')) {
  * Readership lives in a Redis buffer between runs, so nothing increments a row
  * on every request (§5). Five minutes keeps the column close enough to the
  * truth and bounds what a Redis loss costs. (Ad impressions had a twin of this
- * entry; ads are out of launch scope — see DEFERRED.md.)
+ * entry; ads are out of launch scope — see docs/DEFERRED.md.)
  */
 Schedule::command(FlushArticleViews::class)
     ->everyFiveMinutes()

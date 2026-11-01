@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  * a general stream. An opinion piece is not four questions, and a schema that
  * cannot say so would force every article into a shape that only fits some.
  *
- * `string(32)`, not a native ENUM — CLAUDE.md §6. No index: blocks are always
+ * `string(32)`, not a native ENUM — docs/ENGINEERING.md §6. No index: blocks are always
  * loaded for one article through the relation and grouped in memory, so the
  * existing `(article_id, sort_order)` already covers every query that reads
  * them, and a second index here would be pure write cost.

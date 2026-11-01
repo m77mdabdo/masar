@@ -236,9 +236,9 @@ it('keeps every seeded answer inside the two-line budget', function (): void {
 });
 
 it('describes every seeded backdrop without naming a city', function (): void {
-    // The seeded backdrops are AI-generated (one carries an OpenAI C2PA
-    // manifest). Checked on the seeder's own list, so a third added later is
-    // held to the same rule without anyone remembering to add a fixture.
+    // The seeded backdrops are generated illustrations. Checked on the
+    // seeder's own list, so a third added later is held to the same rule
+    // without anyone remembering to add a fixture.
     $backdrops = (new ReflectionClassConstant(Database\Seeders\ImageLibrarySeeder::class, 'BACKDROPS'))->getValue();
 
     expect($backdrops)->toHaveCount(2);

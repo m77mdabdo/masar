@@ -7,7 +7,7 @@ use App\Support\Settings;
 use Illuminate\View\ComponentAttributeBag;
 
 /**
- * CLAUDE.md §5: a figure without a source and a date does not publish. A
+ * docs/ENGINEERING.md §5: a figure without a source and a date does not publish. A
  * fabricated index print on a business page is a false market statistic put in
  * front of a reader who has no way to check it, so these are not style tests.
  */

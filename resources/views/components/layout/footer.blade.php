@@ -97,7 +97,7 @@
             </div>
         </div>
 
-        {{-- Credit, on the page. CLAUDE.md §5 requires every photograph to carry
+        {{-- Credit, on the page. docs/ENGINEERING.md §5 requires every photograph to carry
              one, and the licences these are used under require it too. --}}
         <p class="mt-6 text-[0.7rem] leading-relaxed text-ink-3">
             {{ __('site.footer.photo_credits') }}

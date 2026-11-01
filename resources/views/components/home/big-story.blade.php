@@ -5,7 +5,7 @@
      hidden, against the lightest pixel under its worst line box — all three
      slides, both lead-slide backdrops — at 375 / 430 / 768 / 1024 / 1280 /
      1440 / 1920: every element ≥ 4.90 (the mint word); numerals ≥ 4.93.
-     The per-width tables are in CLAUDE.md §2. The opacities in app.css are
+     The per-width tables are in docs/ENGINEERING.md §2. The opacities in app.css are
      what hold these; re-measure if they move or a backdrop is added. --}}
 @php
     use App\Enums\ArticleSection;

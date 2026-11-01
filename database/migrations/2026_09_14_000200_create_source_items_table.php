@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * The raw envelope, exactly as a publisher gave it to us.
  *
- * Internal for its whole life. CLAUDE.md §5: raw text ingested from monitored
+ * Internal for its whole life. docs/ENGINEERING.md §5: raw text ingested from monitored
  * sources never renders on the public site. Nothing in `app/Http/Controllers/Web`
  * may read this table, and a test asserts it.
  *

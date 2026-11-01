@@ -6,7 +6,7 @@
 {{--
     The edition switcher. A disclosure — a button that shows a list of links —
     rather than an ARIA menu: these are navigation links, and a menu role would
-    take away the list semantics and the ordinary Tab order (CLAUDE.md §6).
+    take away the list semantics and the ordinary Tab order (docs/ENGINEERING.md §6).
 
     Each language is named in itself, carries its own lang and dir, and leads
     to this page's version in that edition when one exists. When it does not,

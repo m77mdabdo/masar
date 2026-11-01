@@ -1,6 +1,5 @@
 # MASAR (مسار) — Project Brief
 
-> Place this file at the repository root. Claude Code reads it automatically on every session.
 > Keep it updated. It is the single source of truth for how this codebase is built.
 
 ---
@@ -212,7 +211,7 @@ from `scale(1.04)` to `scale(1.0)`, then cross-fades to the next.
 
   Below 1024 the stage is portrait and the sides are cut. From 1280 up, the
   article photographs lose the top and bottom, 40:60, from `50% 40%`. The
-  backdrops' fix is a specified job in `DEFERRED.md`.
+  backdrops' fix is a specified job in `docs/DEFERRED.md`.
 - **Framing.** Checked at 1.04 and 1.0, at all seven widths, for all four images.
   - Both backdrops: the arched tower is whole at every width and scale. On a
     phone at 1.04 the plain backdrop keeps ~1% of the frame to spare on the
@@ -439,7 +438,7 @@ settings, and carries a date and a source.
 - **Credit every photograph**, using the photographer's published handle rather than an invented Arabic spelling of a real person's name.
 - **No hero repeats inside one homepage section.** An image may appear many times across the site; twice in one grid reads as broken even when nothing is.
 - **Forced `direction: ltr` is for values that are only ever Latin** — dates, tickers, emails, URLs. An editor-entered figure can be `+24%` or `31 مليار ريال`; wrap those in `<bdi>`, which isolates without imposing a direction. `ltr-isolate` on the second kind reverses it.
-- **A section's shape follows its supply. Three features get a grid, two get a pair, one gets a feature. Never render a hole and never pad content to fill a layout.** Measured when this was written: three of six category pages were rendering a three-across grid with fewer than three featured articles in it — saudi with one, business and global with two. `global` is the case that makes it clear: it carries seven articles because global coverage only runs when it touches the Saudi market, so it is *supposed* to be thin, and the answer is a layout that reads deliberately at seven rather than seven more articles. The same rule retires a section outright when supply is zero — see the podcast in `DEFERRED.md`.
+- **A section's shape follows its supply. Three features get a grid, two get a pair, one gets a feature. Never render a hole and never pad content to fill a layout.** Measured when this was written: three of six category pages were rendering a three-across grid with fewer than three featured articles in it — saudi with one, business and global with two. `global` is the case that makes it clear: it carries seven articles because global coverage only runs when it touches the Saudi market, so it is *supposed* to be thin, and the answer is a layout that reads deliberately at seven rather than seven more articles. The same rule retires a section outright when supply is zero — see the podcast in `docs/DEFERRED.md`.
 - **Seven card weights, not one card at seven sizes.** `card-article` · `card-story` · `card-lead` · `card-row` · `card-rank` · `card-overlay` · plus the big story. The variation between them is most of what makes a page look edited rather than generated; collapsing any two is what makes it read flat. Enforced by test.
 - **Aspect ratio is a property of the box, not of the photograph.** The six crops live in `App\Support\AspectRatio` and in one CSS block: hero/featured 16:9 · article inline 16:8 · card thumbs 16:10 · portrait 4:5 · square 1:1 · magazine cover 3:4.1. A template names the role; no template names a number.
 - **Exactly one image per page is eager; every other image is lazy.** The one is whatever the browser will pick as LCP — the big story on the homepage, the article hero, the first card of a listing's featured grid, the markets lead. A lazy LCP element costs a whole layout pass before the browser even requests the file: modelled on the category page at **2,521ms of load delay against 114ms to actually fetch it**. Making it eager was correct and cut the modelled load delay to 1,142ms — but moved LCP by about 1%, so it was *not* why the listing pages trail the homepage; see the LCP row in §9. Making *every* card eager is the opposite mistake — a dozen images queued in front of the one that decides the metric. `responsive-image` takes `:eager`; the card weights pass it through.
@@ -587,7 +586,7 @@ absent — and fifty-three targets under 24×24, the site search icon at exactly
 16×16 and the hamburger, the only route to the rest of the navigation, two
 pixels short. Walking the tab order and measuring every box found all of it in
 one run. The same applies to a defect already written down as accepted: the
-`DEFERRED.md` note on target size was an estimate, and the estimate understated
+`docs/DEFERRED.md` note on target size was an estimate, and the estimate understated
 it by an order of magnitude. **An accepted defect recorded from an estimate is
 an unmeasured defect with permission.**
 
@@ -665,7 +664,7 @@ A task is not complete until all of these are true:
 
 ---
 
-## 8. How to work with me
+## 8. Working on this codebase
 
 - **Read this file before starting.** Then read the task file.
 - If a requirement is ambiguous, **ask one clear question** rather than guessing and building the wrong thing.
