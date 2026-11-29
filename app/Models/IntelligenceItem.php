@@ -158,7 +158,8 @@ class IntelligenceItem extends Model
      * An accessor cannot appear in ORDER BY, and paginating on a PHP-sorted
      * collection would sort one page at a time — which looks right and is not.
      * So the same arithmetic is expressed in SQL: the durable base plus a
-     * recency term measured against NOW().
+     * recency term measured against the app clock (bound from PHP, so a
+     * database server on another timezone cannot skew the ranking).
      *
      * @param  Builder<self>  $query
      */
@@ -170,9 +171,9 @@ class IntelligenceItem extends Model
         $query->orderByRaw(
             'COALESCE(importance_base, importance) + ('
             .'CASE WHEN published_at IS NULL THEN 0.5 '
-            .'ELSE GREATEST(0, 1 - (TIMESTAMPDIFF(MINUTE, published_at, NOW()) / ?)) END'
+            .'ELSE GREATEST(0, 1 - (TIMESTAMPDIFF(MINUTE, published_at, ?) / ?)) END'
             .') * ? * 100 '.($direction === 'asc' ? 'asc' : 'desc'),
-            [$minutes, $weight],
+            [now()->toDateTimeString(), $minutes, $weight],
         );
 
         /*
