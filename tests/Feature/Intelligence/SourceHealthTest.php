@@ -7,6 +7,7 @@ use App\Models\Source;
 use App\Models\User;
 use App\Notifications\SourceDisabled;
 use App\Services\Intelligence\FetchResult;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Permission\Models\Role;
 
@@ -121,4 +122,15 @@ it('only polls sources that are due', function (): void {
     Source::factory()->create(['last_checked_at' => null, 'is_active' => false]);
 
     expect(Source::query()->due()->count())->toBe(2);
+});
+
+it('decides what is due on the app clock, whatever timezone the database runs on', function (): void {
+    // Production MySQL servers often run on UTC while the app runs on Riyadh
+    // time; the comparison must not depend on the server's NOW().
+    DB::statement("SET time_zone = '+00:00'");
+
+    Source::factory()->create(['last_checked_at' => now()->subMinutes(60), 'poll_frequency_minutes' => 30]);
+    Source::factory()->create(['last_checked_at' => now()->subMinutes(10), 'poll_frequency_minutes' => 30]);
+
+    expect(Source::query()->due()->count())->toBe(1);
 });

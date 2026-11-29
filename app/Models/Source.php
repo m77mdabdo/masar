@@ -89,8 +89,14 @@ class Source extends Model
     public function scopeDue(Builder $query): void
     {
         $query->where('is_active', true)->where(function (Builder $q): void {
+            // "Now" comes from PHP, not the database's NOW(): timestamps are
+            // written in the app timezone, and a database server running on
+            // another zone (UTC is common) would shift every due time.
             $q->whereNull('last_checked_at')
-                ->orWhereRaw('last_checked_at <= DATE_SUB(NOW(), INTERVAL poll_frequency_minutes MINUTE)');
+                ->orWhereRaw(
+                    'last_checked_at <= DATE_SUB(?, INTERVAL poll_frequency_minutes MINUTE)',
+                    [now()->toDateTimeString()],
+                );
         });
     }
 

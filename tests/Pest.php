@@ -41,6 +41,18 @@ function staff(string $role): User
 }
 
 /**
+ * A super admin with app authentication set up. Shared here so every test
+ * file can use it, whichever process or order the suite runs in.
+ */
+function admin(): User
+{
+    $admin = staff('super_admin');
+    $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+
+    return $admin->fresh();
+}
+
+/**
  * An article that satisfies every publish-gate rule.
  *
  * @param  array<string, mixed>  $attributes

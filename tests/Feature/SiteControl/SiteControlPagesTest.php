@@ -10,18 +10,9 @@ use App\Filament\Resources\Redirects\RedirectResource;
 use App\Models\HomepageLayout;
 use App\Models\Menu;
 use App\Models\MenuItem;
-use App\Models\User;
 use App\Support\MarketFigures;
 
 use function Pest\Livewire\livewire;
-
-function admin(): User
-{
-    $admin = staff('super_admin');
-    $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
-
-    return $admin->fresh();
-}
 
 it('renders the navigation manager', function (): void {
     $menu = Menu::factory()->create(['key' => 'header']);
