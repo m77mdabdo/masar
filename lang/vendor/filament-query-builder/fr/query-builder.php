@@ -6,6 +6,9 @@ return [
       'group' => [
         'label' => 'Groupe',
       ],
+      'block' => [
+        'picker_group' => 'Logique',
+      ],
     ],
   ],
   'max_rules_reached_tooltip' => 'Vous avez atteint le maximum de :count règles.',

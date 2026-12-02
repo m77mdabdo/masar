@@ -29,4 +29,11 @@ return [
       ],
     ],
   ],
+  'tabs' => [
+    'actions' => [
+      'more' => [
+        'label' => 'Plus d\'onglets',
+      ],
+    ],
+  ],
 ];

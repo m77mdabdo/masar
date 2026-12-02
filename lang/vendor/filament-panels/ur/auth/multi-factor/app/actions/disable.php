@@ -27,6 +27,10 @@ return [
           'rate_limited' => 'بہت زیادہ کوششیں۔ براہ کرم بعد میں دوبارہ کوشش کریں۔',
         ],
       ],
+      'password' => [
+        'label' => 'موجودہ پاس ورڈ',
+        'validation_attribute' => 'موجودہ پاس ورڈ',
+      ],
     ],
     'actions' => [
       'submit' => [

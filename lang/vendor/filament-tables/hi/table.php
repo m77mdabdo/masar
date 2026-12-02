@@ -13,7 +13,19 @@ return [
       'reset' => [
         'label' => 'रीसेट करें',
       ],
+      'move_up' => [
+        'label' => ':column ऊपर ले जाएँ',
+      ],
+      'move_down' => [
+        'label' => ':column नीचे ले जाएँ',
+      ],
     ],
+    'position' => ':count में से स्थान :position।',
+    'position_in_group' => ':group में :count में से स्थान :position।',
+    'reordered' => ':column को :count में से स्थान :position पर ले जाया गया।',
+    'reordered_deferred' => ':column को :count में से स्थान :position पर ले जाया गया। बदलाव सहेजने के लिए कॉलम लागू करें।',
+    'reordered_in_group' => ':column को :group में :count में से स्थान :position पर ले जाया गया।',
+    'reordered_in_group_deferred' => ':column को :group में :count में से स्थान :position पर ले जाया गया। बदलाव सहेजने के लिए कॉलम लागू करें।',
   ],
   'columns' => [
     'actions' => [
@@ -39,6 +51,12 @@ return [
         'expand_list' => ':count और दिखाएँ',
       ],
       'more_list_items' => 'और :count अधिक',
+    ],
+    'editable' => [
+      'saving' => 'बदलाव सहेजा जा रहा है...',
+      'saved' => 'बदलाव सहेजा गया।',
+      'failure' => 'सहेजने की पुष्टि नहीं हो सकी। फिर से प्रयास करने से पहले पेज रीफ़्रेश करें।',
+      'unavailable' => 'इस आइटम को अब संपादित नहीं किया जा सकता।',
     ],
   ],
   'fields' => [
@@ -92,6 +110,12 @@ return [
     ],
     'toggle_record_content' => [
       'label' => 'आइटम :key विस्तृत/संक्षिप्त करें',
+    ],
+    'move_record_up' => [
+      'label' => ':label ऊपर ले जाएँ',
+    ],
+    'move_record_down' => [
+      'label' => ':label नीचे ले जाएँ',
     ],
   ],
   'empty' => [
@@ -156,4 +180,8 @@ return [
     ],
   ],
   'default_model_label' => 'रिकॉर्ड',
+  'reordering' => [
+    'position' => ':label, :count में से स्थान :position।',
+    'moved' => ':label को :count में से स्थान :position पर ले जाया गया।',
+  ],
 ];

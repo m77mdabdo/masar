@@ -53,6 +53,15 @@ return [
         'label' => 'सभी विस्तृत करें',
       ],
     ],
+    'reordering' => [
+      'item' => 'ब्लॉक',
+      'position' => ':label, :count में से स्थान :position',
+      'moved' => ':label को :count में से स्थान :position पर ले जाया गया',
+    ],
+    'block_picker' => [
+      'no_search_results_message' => 'आपकी खोज से कोई ब्लॉक मेल नहीं खाता।',
+      'search_prompt' => 'ब्लॉक खोजें',
+    ],
   ],
   'checkbox_list' => [
     'actions' => [
@@ -63,6 +72,7 @@ return [
         'label' => 'सभी चुनें',
       ],
     ],
+    'required_description' => 'कम से कम एक विकल्प चुनें।',
   ],
   'color_picker' => [
     'panel_label' => 'रंग चयनकर्ता',
@@ -183,11 +193,18 @@ return [
         ],
       ],
     ],
+    'placeholder' => 'कोई फ़ाइल अपलोड नहीं की गई',
   ],
   'key_value' => [
     'actions' => [
       'reorder' => [
         'label' => 'पंक्ति का क्रम बदलें',
+      ],
+      'move_down' => [
+        'label' => 'नीचे ले जाएँ',
+      ],
+      'move_up' => [
+        'label' => 'ऊपर ले जाएँ',
       ],
     ],
     'columns' => [
@@ -197,6 +214,11 @@ return [
       'reorder' => [
         'label' => 'क्रम बदलें',
       ],
+    ],
+    'reordering' => [
+      'row' => 'पंक्ति',
+      'position' => ':label, :count में से स्थान :position',
+      'moved' => ':label को :count में से स्थान :position पर ले जाया गया',
     ],
   ],
   'markdown_editor' => [
@@ -259,6 +281,11 @@ return [
       'expand_all' => [
         'label' => 'सभी विस्तृत करें',
       ],
+    ],
+    'reordering' => [
+      'item' => 'आइटम',
+      'position' => ':label, :count में से स्थान :position',
+      'moved' => ':label को :count में से स्थान :position पर ले जाया गया',
     ],
   ],
   'rich_editor' => [
@@ -396,6 +423,9 @@ return [
           ],
         ],
       ],
+      'close_panel' => [
+        'label' => 'पैनल बंद करें',
+      ],
     ],
     'file_attachments_accepted_file_types_message' => 'अपलोड की गई फ़ाइलें इस प्रकार की होनी चाहिए: :values।',
     'file_attachments_max_size_message' => 'अपलोड की गई फ़ाइलें :max किलोबाइट से बड़ी नहीं होनी चाहिए।',
@@ -447,6 +477,19 @@ return [
       'underline' => 'रेखांकित',
     ],
     'uploading_file_message' => 'फ़ाइल अपलोड हो रही है...',
+    'custom_blocks' => [
+      'actions' => [
+        'delete' => [
+          'label' => 'ब्लॉक हटाएँ',
+        ],
+        'edit' => [
+          'label' => 'ब्लॉक संपादित करें',
+        ],
+      ],
+      'no_search_results_message' => 'आपकी खोज से कोई ब्लॉक मेल नहीं खाता।',
+      'search_label' => 'ब्लॉक खोजें',
+      'search_prompt' => 'ब्लॉक खोजें',
+    ],
   ],
   'select' => [
     'actions' => [
@@ -491,6 +534,8 @@ return [
     'no_options_message' => 'कोई विकल्प उपलब्ध नहीं।',
     'searching_message' => 'खोजा जा रहा है...',
     'search_label' => 'खोजें',
+    'error_message' => 'विकल्प लोड नहीं हो सके। कृपया फिर से प्रयास करें।',
+    'required_description' => 'एक विकल्प चुनें।',
   ],
   'tags_input' => [
     'actions' => [
@@ -520,5 +565,6 @@ return [
       'true' => 'हाँ',
       'false' => 'नहीं',
     ],
+    'required_description' => 'कम से कम एक विकल्प चुनें।',
   ],
 ];

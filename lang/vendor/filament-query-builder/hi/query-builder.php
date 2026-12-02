@@ -14,6 +14,7 @@ return [
       'block' => [
         'label' => 'OR शर्त',
         'or' => 'OR',
+        'picker_group' => 'तर्क',
       ],
     ],
     'rules' => [

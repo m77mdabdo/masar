@@ -33,6 +33,7 @@ return [
     'editor' => [
       'label' => 'Éditeur d\'image',
     ],
+    'placeholder' => 'Aucun fichier téléversé',
   ],
   'key_value' => [
     'columns' => [
@@ -42,6 +43,19 @@ return [
       'reorder' => [
         'label' => 'Réordonner',
       ],
+    ],
+    'actions' => [
+      'move_down' => [
+        'label' => 'Descendre',
+      ],
+      'move_up' => [
+        'label' => 'Monter',
+      ],
+    ],
+    'reordering' => [
+      'row' => 'Ligne',
+      'position' => ':label, position :position sur :count',
+      'moved' => ':label déplacé en position :position sur :count',
     ],
   ],
   'repeater' => [
@@ -53,12 +67,35 @@ return [
         'label' => 'Réordonner',
       ],
     ],
+    'reordering' => [
+      'item' => 'Élément',
+      'position' => ':label, position :position sur :count',
+      'moved' => ':label déplacé en position :position sur :count',
+    ],
   ],
   'rich_editor' => [
     'toolbar' => [
       'label' => 'Barre d\'outils de l\'éditeur',
     ],
     'uploading_file_message' => 'Téléversement du fichier...',
+    'actions' => [
+      'close_panel' => [
+        'label' => 'Fermer le panneau',
+      ],
+    ],
+    'custom_blocks' => [
+      'actions' => [
+        'delete' => [
+          'label' => 'Supprimer le bloc',
+        ],
+        'edit' => [
+          'label' => 'Modifier le bloc',
+        ],
+      ],
+      'no_search_results_message' => 'Aucun bloc ne correspond à votre recherche.',
+      'search_label' => 'Rechercher des blocs',
+      'search_prompt' => 'Rechercher des blocs',
+    ],
   ],
   'select' => [
     'actions' => [
@@ -70,9 +107,28 @@ return [
       ],
     ],
     'search_label' => 'Rechercher',
+    'error_message' => 'Les options n\'ont pas pu être chargées. Veuillez réessayer.',
+    'required_description' => 'Sélectionnez une option.',
   ],
   'tags_input' => [
     'tag_added' => 'Ajouté : :tag',
     'tag_removed' => 'Retiré : :tag',
+  ],
+  'builder' => [
+    'reordering' => [
+      'item' => 'Bloc',
+      'position' => ':label, position :position sur :count',
+      'moved' => ':label déplacé en position :position sur :count',
+    ],
+    'block_picker' => [
+      'no_search_results_message' => 'Aucun bloc ne correspond à votre recherche.',
+      'search_prompt' => 'Rechercher des blocs',
+    ],
+  ],
+  'checkbox_list' => [
+    'required_description' => 'Sélectionnez au moins une option.',
+  ],
+  'toggle_buttons' => [
+    'required_description' => 'Sélectionnez au moins une option.',
   ],
 ];

@@ -33,6 +33,7 @@ return [
     'editor' => [
       'label' => 'تصویر ایڈیٹر',
     ],
+    'placeholder' => 'کوئی فائل اپ لوڈ نہیں کی گئی',
   ],
   'key_value' => [
     'columns' => [
@@ -42,6 +43,19 @@ return [
       'reorder' => [
         'label' => 'ترتیب دیں',
       ],
+    ],
+    'actions' => [
+      'move_down' => [
+        'label' => 'نیچے منتقل کریں',
+      ],
+      'move_up' => [
+        'label' => 'اوپر منتقل کریں',
+      ],
+    ],
+    'reordering' => [
+      'row' => 'قطار',
+      'position' => ':label، :count میں سے مقام :position',
+      'moved' => ':label کو :count میں سے مقام :position پر منتقل کیا گیا',
     ],
   ],
   'markdown_editor' => [
@@ -56,6 +70,11 @@ return [
       'reorder' => [
         'label' => 'ترتیب دیں',
       ],
+    ],
+    'reordering' => [
+      'item' => 'آئٹم',
+      'position' => ':label، :count میں سے مقام :position',
+      'moved' => ':label کو :count میں سے مقام :position پر منتقل کیا گیا',
     ],
   ],
   'rich_editor' => [
@@ -147,6 +166,9 @@ return [
           ],
         ],
       ],
+      'close_panel' => [
+        'label' => 'پینل بند کریں',
+      ],
     ],
     'file_attachments_accepted_file_types_message' => 'اپ لوڈ کی گئی فائلیں اس قسم کی ہونی چاہئیں: :values۔',
     'file_attachments_max_size_message' => 'اپ لوڈ کی گئی فائلیں :max کلوبائٹ سے بڑی نہیں ہونی چاہئیں۔',
@@ -171,6 +193,19 @@ return [
       'text_color' => 'متن کا رنگ',
     ],
     'uploading_file_message' => 'فائل اپ لوڈ ہو رہی ہے...',
+    'custom_blocks' => [
+      'actions' => [
+        'delete' => [
+          'label' => 'بلاک حذف کریں',
+        ],
+        'edit' => [
+          'label' => 'بلاک میں ترمیم کریں',
+        ],
+      ],
+      'no_search_results_message' => 'آپ کی تلاش سے کوئی بلاک مماثل نہیں۔',
+      'search_label' => 'بلاک تلاش کریں',
+      'search_prompt' => 'بلاک تلاش کریں',
+    ],
   ],
   'select' => [
     'actions' => [
@@ -183,6 +218,8 @@ return [
     ],
     'no_options_message' => 'کوئی آپشن دستیاب نہیں۔',
     'search_label' => 'تلاش کریں',
+    'error_message' => 'اختیارات لوڈ نہیں ہو سکے۔ براہِ کرم دوبارہ کوشش کریں۔',
+    'required_description' => 'ایک اختیار منتخب کریں۔',
   ],
   'tags_input' => [
     'actions' => [
@@ -200,5 +237,22 @@ return [
         'message' => 'کاپی ہو گیا',
       ],
     ],
+  ],
+  'builder' => [
+    'reordering' => [
+      'item' => 'بلاک',
+      'position' => ':label، :count میں سے مقام :position',
+      'moved' => ':label کو :count میں سے مقام :position پر منتقل کیا گیا',
+    ],
+    'block_picker' => [
+      'no_search_results_message' => 'آپ کی تلاش سے کوئی بلاک مماثل نہیں۔',
+      'search_prompt' => 'بلاک تلاش کریں',
+    ],
+  ],
+  'checkbox_list' => [
+    'required_description' => 'کم از کم ایک اختیار منتخب کریں۔',
+  ],
+  'toggle_buttons' => [
+    'required_description' => 'کم از کم ایک اختیار منتخب کریں۔',
   ],
 ];

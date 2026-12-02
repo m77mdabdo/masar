@@ -6,6 +6,9 @@ return [
       'group' => [
         'label' => 'گروپ',
       ],
+      'block' => [
+        'picker_group' => 'منطق',
+      ],
     ],
   ],
   'max_rules_reached_tooltip' => 'آپ زیادہ سے زیادہ :count قواعد کی حد تک پہنچ گئے ہیں۔',

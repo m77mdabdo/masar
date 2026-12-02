@@ -27,6 +27,10 @@ return [
           'rate_limited' => 'बहुत अधिक प्रयास। कृपया बाद में फिर से प्रयास करें।',
         ],
       ],
+      'password' => [
+        'label' => 'वर्तमान पासवर्ड',
+        'validation_attribute' => 'वर्तमान पासवर्ड',
+      ],
     ],
     'actions' => [
       'submit' => [
