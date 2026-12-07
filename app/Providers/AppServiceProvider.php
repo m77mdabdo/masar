@@ -21,9 +21,11 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
 use App\Policies\MenuItemPolicy;
+use App\Policies\RolePolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\SubscriberPolicy;
 use App\Policies\TaxonomyPolicy;
+use App\Policies\UserPolicy;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\NullAiProvider;
 use App\Support\DemoContent;
@@ -38,6 +40,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -200,6 +203,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(MenuItem::class, MenuItemPolicy::class);
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(Subscriber::class, SubscriberPolicy::class);
+
+        /*
+         * Staff accounts and the roles behind every permission. Registered
+         * because absence is not denial: Filament reads a missing policy — and
+         * a policy missing the method — as allow, so `users.manage` was
+         * unbounded over super_admin until these existed.
+         */
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Role::class, RolePolicy::class);
 
         // The structured half of the content graph. One rule, one class.
         foreach ([
