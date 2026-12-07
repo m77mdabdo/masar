@@ -194,15 +194,32 @@ class ArticlesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    /*
+                     * Filament actions carry no automatic authorization — the
+                     * framework says so outright — so a bulk action without an
+                     * authorize() call is open to anyone who can reach the
+                     * list, which is `article.view`. The table is scoped to a
+                     * writer's own articles at every status, published ones
+                     * included, so without this a writer could put their own
+                     * story on the front page and in the newsletter with no
+                     * editor in the loop. `is_featured` is what
+                     * ComposeHomepage, the category pages, the issue page and
+                     * the newsletter all select on.
+                     *
+                     * Per record, not per action: the ownership and stage rules
+                     * in ArticlePolicy::update() are what matter here.
+                     */
                     BulkAction::make('feature')
                         ->label(__('تمييز'))
                         ->icon('heroicon-o-star')
+                        ->authorizeIndividualRecords('update')
                         ->action(fn (Collection $records) => $records->each->forceFill(['is_featured' => true])->each->save())
                         ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('unfeature')
                         ->label(__('إلغاء التمييز'))
                         ->icon('heroicon-o-star')
+                        ->authorizeIndividualRecords('update')
                         ->action(fn (Collection $records) => $records->each->forceFill(['is_featured' => false])->each->save())
                         ->deselectRecordsAfterCompletion(),
 

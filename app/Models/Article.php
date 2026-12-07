@@ -395,6 +395,9 @@ class Article extends Model implements HasMedia
             ->logOnly([
                 'status', 'title', 'slug', 'category_id', 'author_id', 'editor_id',
                 'fact_checker_id', 'published_at', 'scheduled_for', 'fact_checked_at',
+                // Promotes a story to the front page and the newsletter, so it
+                // is an editorial decision and belongs in the audit log.
+                'is_featured',
             ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
