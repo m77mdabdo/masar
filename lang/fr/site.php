@@ -93,6 +93,11 @@ return [
         'flat' => 'Inchangé',
         'up' => 'Hausse',
     ],
+    'translation' => [
+        'badge' => 'Traduction assistée',
+        'long' => 'Les textes de cette édition ont été traduits avec une assistance automatique et n’ont pas encore été relus par un locuteur natif. En cas de divergence, le texte arabe fait foi.',
+        'short' => 'Le texte arabe fait foi',
+    ],
     'ui' => [
         'all' => 'Tout voir',
         'companies' => 'Entreprises',

@@ -93,6 +93,11 @@ return [
         'flat' => 'Unchanged',
         'up' => 'Up',
     ],
+    'translation' => [
+        'badge' => 'Machine-assisted',
+        'long' => 'This edition’s text was translated with machine assistance and has not yet been reviewed by a native speaker. Where it differs, the Arabic text is the reference.',
+        'short' => 'Arabic is the reference',
+    ],
     'ui' => [
         'all' => 'All',
         'companies' => 'Companies',
