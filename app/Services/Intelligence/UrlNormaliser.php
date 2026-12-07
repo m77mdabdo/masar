@@ -28,6 +28,19 @@ final class UrlNormaliser
         }
 
         $scheme = strtolower($parts['scheme'] ?? 'https');
+
+        /*
+         * A host alone is not a safe URL. `javascript://evil.example/%0a...`
+         * parses with scheme `javascript` AND a host, so the host check below
+         * passes it, the row is stored, and the admin inbox renders it as a
+         * live link — on a panel that runs its own middleware stack and has no
+         * CSP behind it. Rejected here, where the data is typed, as well as
+         * where it is drawn.
+         */
+        if (! in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
         $host = strtolower($parts['host']);
 
         // `www.` is never semantically meaningful and is inconsistently used by

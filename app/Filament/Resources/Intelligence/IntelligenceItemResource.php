@@ -14,6 +14,7 @@ use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Intelligence\Pages\ListIntelligenceItems;
 use App\Models\IntelligenceItem;
 use App\Models\Source;
+use App\Support\SafeUrl;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -109,7 +110,7 @@ class IntelligenceItemResource extends Resource
                     ->searchable()
                     ->description(fn (IntelligenceItem $record): ?string => $record->summary)
                     // Opens the publisher's page rather than reproducing it here.
-                    ->url(fn (IntelligenceItem $record): ?string => $record->url, shouldOpenInNewTab: true),
+                    ->url(fn (IntelligenceItem $record): ?string => SafeUrl::external($record->url), shouldOpenInNewTab: true),
 
                 TextColumn::make('source.name')
                     ->label(__('المصدر'))
@@ -159,7 +160,7 @@ class IntelligenceItemResource extends Resource
                     ->description(fn (IntelligenceItem $record): ?string => $record->duplicate_stage === null
                         ? null
                         : __('مطابقة عبر: :stage', ['stage' => $record->duplicate_stage->label()]))
-                    ->url(fn (IntelligenceItem $record): ?string => $record->duplicateOf?->url, shouldOpenInNewTab: true),
+                    ->url(fn (IntelligenceItem $record): ?string => SafeUrl::external($record->duplicateOf?->url), shouldOpenInNewTab: true),
 
                 TextColumn::make('published_at')
                     ->label(__('النشر'))
@@ -248,7 +249,7 @@ class IntelligenceItemResource extends Resource
                     Action::make('open')
                         ->label(__('فتح المصدر'))
                         ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
-                        ->url(fn (IntelligenceItem $record): ?string => $record->url, shouldOpenInNewTab: true),
+                        ->url(fn (IntelligenceItem $record): ?string => SafeUrl::external($record->url), shouldOpenInNewTab: true),
                 ])->label(__('المزيد')),
             ])
             ->toolbarActions([
