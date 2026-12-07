@@ -63,10 +63,20 @@ class HomepageLayout extends Model implements HasMedia
      */
     public function backdrop(): ?Media
     {
-        $backdrops = $this->getMedia('backdrop');
-
+        /*
+         * The first one, not a random one.
+         *
+         * This is the LCP element of the busiest page on the site. Picking at
+         * random meant the single most important byte alternated between files
+         * whose delivered weight differs by about 80% at 900w, so half of all
+         * returning visitors got a cold cache on it and the LCP figure was
+         * unreproducible by construction — a number nobody could measure twice.
+         *
+         * Which backdrop runs is an editorial choice, so it belongs to the
+         * media collection's own order and to the editor who sets it.
+         */
         /** @var Media|null $media */
-        $media = $backdrops->isEmpty() ? null : $backdrops->random();
+        $media = $this->getMedia('backdrop')->first();
 
         return $media;
     }

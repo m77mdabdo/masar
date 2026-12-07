@@ -11,7 +11,7 @@
     // is no third-party request before a click — not no third-party cookie.
     // Without a local poster the facade shows its own dark plate instead.
     $posterUrl = $poster instanceof \Spatie\MediaLibrary\MediaCollections\Models\Media
-        ? MediaConversions::fallbackSrc($poster)
+        ? MediaConversions::posterSrc($poster)
         : $poster;
 @endphp
 

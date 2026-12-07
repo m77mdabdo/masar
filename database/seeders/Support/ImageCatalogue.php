@@ -41,7 +41,7 @@ final class ImageCatalogue
                 'orientation' => 'landscape',
             ],
             [
-                'file' => 'saifaldhaher-vAkHAP27QMk-unsplash (1).jpg',
+                'file' => 'saifaldhaher-vAkHAP27QMk-unsplash.jpg',
                 'alt' => 'أفق حيّ العليا في الرياض ليلاً، تتوسّطه أبراج مضاءة وتمتدّ خلفه أضواء المدينة حتى الأفق.',
                 'credit' => 'Saif Aldhaher / Unsplash',
                 'subjects' => ['riyadh'],

@@ -102,7 +102,16 @@ final class ViewCounter
         foreach (array_keys($buffered) as $field) {
             $taken = (int) $redis->hget(self::BUFFER, (string) $field);
 
+            /*
+             * A drained field was decremented to zero and left in place, so the
+             * hash grew one permanent field per article per day, for ever, and
+             * every five-minute flush HGETALL'd the whole history. Deleted
+             * instead — a zero field carries no information, and a later view
+             * re-creates it.
+             */
             if ($taken <= 0) {
+                $redis->hdel(self::BUFFER, (string) $field);
+
                 continue;
             }
 
@@ -131,6 +140,11 @@ final class ViewCounter
                 continue;
             }
 
+            /*
+             * Decrement rather than delete: a view landing between the HGET
+             * above and this line must survive, and HINCRBY -$taken keeps it.
+             * The field is removed on the next pass, once it is genuinely zero.
+             */
             $redis->hincrby(self::BUFFER, (string) $field, -$taken);
 
             DB::table('article_views')->upsert(

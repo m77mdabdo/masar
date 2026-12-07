@@ -197,6 +197,28 @@ final class MediaConversions
      * The social card image. JPEG on purpose: several scrapers still reject
      * WebP and fall back to no image at all rather than to the original.
      */
+    /**
+     * A poster frame.
+     *
+     * `poster` takes one URL and allows no <picture>, so the format is chosen
+     * here rather than by the browser — and it is WebP, which every browser
+     * that can decode the H.264 inside the video can also decode. It went
+     * through fallbackSrc(), which answers `medium_jpg` by contract, so every
+     * poster on the site cost 1.6–2x what it needed to: measured on the real
+     * files, 69,044 against 36,430 bytes at 900w, and 131,003 against 64,318
+     * on the heaviest.
+     */
+    public static function posterSrc(Media $media): string
+    {
+        foreach (['medium', 'large', 'thumb', 'small'] as $name) {
+            if ($media->hasGeneratedConversion($name)) {
+                return $media->getUrl($name);
+            }
+        }
+
+        return self::fallbackSrc($media);
+    }
+
     public static function socialSrc(Media $media): string
     {
         return $media->hasGeneratedConversion('og'.self::FALLBACK_SUFFIX)

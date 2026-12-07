@@ -62,6 +62,62 @@ it('keeps every tracked file under the media budget', function (): void {
     ));
 });
 
+/*
+ * A per-file ceiling says nothing about the total. public/images holds 38 demo
+ * source files at 94 MiB, every one of them under the 10 MB rule and together
+ * 84% of everything tracked — carried by every clone, every CI run and every
+ * deploy. The per-file rule passed it cleanly, which is how it got there.
+ */
+it('keeps the tracked media directory under the repository budget', function (): void {
+    $files = trackedFiles();
+
+    if ($files === []) {
+        $this->markTestSkipped('not a git checkout');
+    }
+
+    // 120 MB: the directory is 94 MB today, so this stops it growing without
+    // demanding a decision about the demo sources that are already there.
+    $ceiling = 120 * 1024 * 1024;
+
+    $total = 0;
+
+    foreach ($files as $file) {
+        if (! str_starts_with($file, 'public/images/')) {
+            continue;
+        }
+
+        $path = base_path($file);
+
+        if (is_file($path)) {
+            $total += filesize($path);
+        }
+    }
+
+    expect($total)->toBeLessThanOrEqual($ceiling, sprintf(
+        'public/images is %.1f MB tracked, over the %.0f MB budget. '.
+        'Demo source material belongs in object storage or a release asset, '.
+        'not in every clone.',
+        $total / 1048576,
+        $ceiling / 1048576,
+    ));
+});
+
+it('catalogues only files that exist', function (): void {
+    $entries = \Database\Seeders\Support\ImageCatalogue::entries();
+
+    $missing = [];
+
+    foreach ($entries as $entry) {
+        $file = is_array($entry) ? ($entry['file'] ?? null) : null;
+
+        if ($file !== null && ! is_file(public_path('images/'.$file))) {
+            $missing[] = $file;
+        }
+    }
+
+    expect($missing)->toBe([], 'catalogued images that are not on disk: '.implode(', ', $missing));
+});
+
 it('tracks no video master', function (): void {
     $files = trackedFiles();
 

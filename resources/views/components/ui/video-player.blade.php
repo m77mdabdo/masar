@@ -15,7 +15,7 @@
     // a runtime grab means decoding the video to paint the placeholder, which
     // is the download preload="none" exists to avoid.
     $posterUrl = $poster instanceof \Spatie\MediaLibrary\MediaCollections\Models\Media
-        ? MediaConversions::fallbackSrc($poster)
+        ? MediaConversions::posterSrc($poster)
         : $poster;
 
     /*
