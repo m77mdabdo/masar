@@ -5,7 +5,7 @@
         '@type' => 'WebSite',
         'name' => setting('identity.site_name'),
         'url' => route('web.home', $locale, true),
-        'inLanguage' => $locale,
+        'inLanguage' => \App\Support\Locales::tag($locale),
         'potentialAction' => [
             '@type' => 'SearchAction',
             'target' => [

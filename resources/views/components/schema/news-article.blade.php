@@ -8,7 +8,7 @@
         '@type' => 'NewsArticle',
         'headline' => $article->title,
         'description' => $article->meta_description ?: $article->subtitle,
-        'inLanguage' => $article->locale,
+        'inLanguage' => \App\Support\Locales::tag($article->locale),
         'datePublished' => $article->published_at?->toIso8601String(),
         'dateModified' => ($article->updated_content_at ?? $article->published_at)?->toIso8601String(),
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],

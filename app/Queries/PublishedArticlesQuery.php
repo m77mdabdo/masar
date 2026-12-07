@@ -50,6 +50,21 @@ class PublishedArticlesQuery
         return $this;
     }
 
+    /**
+     * Drop anything an editor has marked noindex.
+     *
+     * The flag is honoured by the page itself, so without this the article
+     * says "do not index me" while the sitemap, the news sitemap and the feed
+     * all submit it. A noindex URL in a sitemap is reported as an error, and
+     * an hreflang cluster pointing at one is discarded.
+     */
+    public function indexable(): self
+    {
+        $this->query->where('noindex', false);
+
+        return $this;
+    }
+
     public function inCategory(Category|int $category): self
     {
         $this->query->where(
