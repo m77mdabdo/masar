@@ -30,7 +30,7 @@ class CompanyController
         // The aggregates a tag cannot produce. Assembled in a query object
         // rather than here — §3 keeps controllers thin and complex reads out
         // of them.
-        $profile = EntityProfileQuery::for($company);
+        $profile = EntityProfileQuery::for($company)->inLocale($locale);
 
         return view('pages.company', [
             'company' => $company,

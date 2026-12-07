@@ -49,6 +49,13 @@ class SyncArticleTopics
 
         // The definition of "published" is shared with the entity counter
         // rather than written out twice — see App\Support\PublishedContent.
+        //
+        // This count is deliberately ACROSS EDITIONS: there is one topics row
+        // and six editions, so one column cannot hold a per-edition figure. It
+        // is an internal signal — how much we have covered this at all — and it
+        // must never be rendered beside a list scoped to one edition. A page
+        // that needs that number asks the paginator or EntityProfileQuery,
+        // both of which take a locale.
         [$published, $bindings] = PublishedContent::articleCondition();
 
         DB::update(

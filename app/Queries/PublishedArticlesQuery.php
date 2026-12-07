@@ -85,6 +85,25 @@ class PublishedArticlesQuery
     }
 
     /**
+     * Articles mentioning any entity of a kind — a market, a company — by its
+     * morph-map key. The left prefix of the same (entity_type, entity_id,
+     * created_at) index serves this.
+     *
+     * A section page that names a subject has to filter on it. "Latest markets
+     * coverage" over an unfiltered list is a heading that describes something
+     * the query does not do.
+     */
+    public function mentioningAnyOf(string $morphKey): self
+    {
+        $this->query->whereHas(
+            'mentions',
+            fn (Builder $q) => $q->where('entity_type', $morphKey),
+        );
+
+        return $this;
+    }
+
+    /**
      * Articles mentioning a given entity, using the (entity_type, entity_id,
      * created_at) index on entity_mentions.
      */

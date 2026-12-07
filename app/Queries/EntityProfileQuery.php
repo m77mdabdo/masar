@@ -8,6 +8,7 @@ use App\Models\Company;
 use App\Models\EntityMention;
 use App\Models\Person;
 use App\Models\Topic;
+use App\Support\PublishedContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -35,12 +36,35 @@ final class EntityProfileQuery
 
     private readonly int|string $id;
 
+    /**
+     * The edition this profile is being read in.
+     *
+     * Every figure here sits directly above a list that is scoped to one
+     * edition (EntityContentQuery::inLocale). Counting all six and rendering
+     * one is the failure the engineering rules name outright: a page
+     * advertising twelve stories and rendering three is worse than showing no
+     * count at all.
+     */
+    private ?string $locale = null;
+
     public function __construct(private readonly Model $entity)
     {
         // The morph alias, not the class name: `entity_mentions` stores short
         // keys ('company', 'person') and enforceMorphMap rejects anything else.
         $this->type = $entity->getMorphClass();
         $this->id = $entity->getKey();
+    }
+
+    public function inLocale(?string $locale): self
+    {
+        $this->locale = $locale;
+
+        return $this;
+    }
+
+    private function edition(): string
+    {
+        return $this->locale ?? app()->getLocale();
     }
 
     public static function for(Model $entity): self
@@ -62,7 +86,8 @@ final class EntityProfileQuery
             })
             ->where('entity_mentions.entity_type', $this->type)
             ->where('entity_mentions.entity_id', $this->id)
-            ->where('articles.status', 'published')
+            ->where('articles.locale', $this->edition())
+            ->whereRaw(...PublishedContent::articleCondition())
             // `key` is reserved in MySQL; the alias is spelled out instead.
             ->selectRaw('articles.content_type as content_type, COUNT(*) as total')
             ->groupBy('articles.content_type')
@@ -75,6 +100,8 @@ final class EntityProfileQuery
             })
             ->where('entity_mentions.entity_type', $this->type)
             ->where('entity_mentions.entity_id', $this->id)
+            ->where('opportunities.locale', $this->edition())
+            ->whereRaw(...PublishedContent::opportunityCondition())
             ->count();
 
         $rows = $articles
@@ -105,8 +132,8 @@ final class EntityProfileQuery
             })
             ->where('entity_mentions.entity_type', $this->type)
             ->where('entity_mentions.entity_id', $this->id)
-            ->where('articles.status', 'published')
-            ->whereNotNull('articles.published_at')
+            ->where('articles.locale', $this->edition())
+            ->whereRaw(...PublishedContent::articleCondition())
             ->selectRaw('YEAR(articles.published_at) as year, COUNT(*) as total')
             ->groupBy('year')
             ->orderBy('year')
@@ -126,10 +153,31 @@ final class EntityProfileQuery
      */
     public function coMentions(int $perType = 6): Collection
     {
+        /*
+         * This subquery had no join to the content at all, so it counted
+         * ideas, drafts and rejected stories alongside published ones, across
+         * every edition. Joined and filtered now: the rail beside an article
+         * may only be built from what a reader of this edition can open.
+         */
+        [$articleSql, $articleBindings] = PublishedContent::articleCondition();
+        [$opportunitySql, $opportunityBindings] = PublishedContent::opportunityCondition();
+
         $mine = DB::table('entity_mentions')
-            ->where('entity_type', $this->type)
-            ->where('entity_id', $this->id)
-            ->select('mentionable_type', 'mentionable_id');
+            ->leftJoin('articles', function ($join): void {
+                $join->on('articles.id', '=', 'entity_mentions.mentionable_id')
+                    ->where('entity_mentions.mentionable_type', '=', 'article');
+            })
+            ->leftJoin('opportunities', function ($join): void {
+                $join->on('opportunities.id', '=', 'entity_mentions.mentionable_id')
+                    ->where('entity_mentions.mentionable_type', '=', 'opportunity');
+            })
+            ->where('entity_mentions.entity_type', $this->type)
+            ->where('entity_mentions.entity_id', $this->id)
+            ->where(function ($q) use ($articleSql, $articleBindings, $opportunitySql, $opportunityBindings): void {
+                $q->whereRaw('('.$articleSql.' and `articles`.`locale` = ?)', [...$articleBindings, $this->edition()])
+                    ->orWhereRaw('('.$opportunitySql.' and `opportunities`.`locale` = ?)', [...$opportunityBindings, $this->edition()]);
+            })
+            ->select('entity_mentions.mentionable_type', 'entity_mentions.mentionable_id');
 
         $others = EntityMention::query()
             ->joinSub($mine, 'mine', function ($join): void {
@@ -191,7 +239,8 @@ final class EntityProfileQuery
             })
             ->where('entity_mentions.entity_type', $this->type)
             ->where('entity_mentions.entity_id', $this->id)
-            ->where('articles.status', 'published')
+            ->where('articles.locale', $this->edition())
+            ->whereRaw(...PublishedContent::articleCondition())
             ->selectRaw('categories.slug as slug, category_translations.name as name, COUNT(*) as total')
             ->groupBy('categories.slug', 'category_translations.name')
             ->orderByDesc('total')

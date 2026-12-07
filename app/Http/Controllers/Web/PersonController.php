@@ -29,7 +29,7 @@ class PersonController
          * appear beside — the coverage-shape breakdown that suits a company
          * does not say much about an individual, so it is not asked here.
          */
-        $profile = EntityProfileQuery::for($person);
+        $profile = EntityProfileQuery::for($person)->inLocale($locale);
 
         return view('pages.person', [
             'person' => $person,

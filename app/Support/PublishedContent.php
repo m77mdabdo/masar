@@ -36,14 +36,16 @@ final class PublishedContent
     }
 
     /**
-     * A live opportunity. It has no status column and no soft delete — its
-     * whole publication state is the date.
+     * A live opportunity. It has no status column — its publication state is
+     * the date — but it does soft-delete, and a deleted one must stop counting
+     * towards every entity's mention totals.
      *
      * @return array{0: string, 1: array<int, string>}
      */
     public static function opportunityCondition(string $table = 'opportunities'): array
     {
-        $sql = "`{$table}`.`published_at` is not null
+        $sql = "`{$table}`.`deleted_at` is null
+                and `{$table}`.`published_at` is not null
                 and `{$table}`.`published_at` <= ?";
 
         return [$sql, [now()->toDateTimeString()]];
