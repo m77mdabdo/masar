@@ -14,8 +14,8 @@ return [
         'updated' => 'آخری تازہ کاری',
     ],
     'count' => [
-        'opportunities' => ':count مواقع',
-        'results' => ':count نتائج',
+        'opportunities' => '[0,1] :count موقع|[2,*] :count مواقع',
+        'results' => '[0,1] :count نتیجہ|[2,*] :count نتائج',
         'stories' => '[0,1] :count مضمون|[2,*] :count مضامین',
     ],
     'data' => [
