@@ -6,6 +6,8 @@
     'noindex' => false,
     'ogType' => 'website',
     'alternates' => [],
+    // Defaults to `alternates`: only an article has a set that differs.
+    'indexableAlternates' => null,
     'ticker' => null,
     'topbarLinks' => null,
     'preload' => null,
@@ -18,6 +20,9 @@
     // An article passes its own (published translations only); every other
     // page is the same route in each enabled edition.
     $pageAlternates = $alternates ?: \App\Support\Alternates::forCurrentRoute();
+    // What the crawler is told: canonical URLs, and nothing an editor has
+    // marked noindex. What the reader is offered stays $pageAlternates.
+    $linkAlternates = \App\Support\Alternates::canonical($indexableAlternates ?: $pageAlternates);
     $siteName = setting('identity.site_name');
     // A page with no description of its own carries the edition's default.
     $description = $description ?: setting('seo.description');
@@ -50,11 +55,11 @@
          point the missing ones at their front page, which told a crawler that
          an English home page was the English version of an Arabic story.
          x-default is the default edition's version, when there is one. --}}
-    @foreach ($pageAlternates as $code => $href)
+    @foreach ($linkAlternates as $code => $href)
         <link rel="alternate" hreflang="{{ \App\Support\Locales::tag($code) }}" href="{{ $href }}">
     @endforeach
-    @isset($pageAlternates[\App\Support\Locales::default()])
-        <link rel="alternate" hreflang="x-default" href="{{ $pageAlternates[\App\Support\Locales::default()] }}">
+    @isset($linkAlternates[\App\Support\Locales::default()])
+        <link rel="alternate" hreflang="x-default" href="{{ $linkAlternates[\App\Support\Locales::default()] }}">
     @endisset
 
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
@@ -64,7 +69,7 @@
     <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endif
     <meta property="og:locale" content="{{ \App\Support\Locales::og($locale) }}">
-    @foreach ($pageAlternates as $code => $href)
+    @foreach ($linkAlternates as $code => $href)
         @continue ($code === $locale)
         <meta property="og:locale:alternate" content="{{ \App\Support\Locales::og($code) }}">
     @endforeach
