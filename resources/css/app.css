@@ -72,6 +72,19 @@
         color-scheme: light;
     }
 
+    /*
+     * Used seven times and declared nowhere, so four intelligence tab panels,
+     * the language menu, the mobile nav and the mega menu all rendered on top
+     * of each other until Alpine booted and removed the attribute.
+     *
+     * `!important` is load-bearing here and is the documented exception: the
+     * elements carry their own display utilities, and Alpine's contract is
+     * that this rule outranks them until it takes the attribute off.
+     */
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         /*
          * Western Arabic numerals everywhere — a locked "never" in the brief,

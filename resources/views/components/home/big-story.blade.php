@@ -119,7 +119,6 @@
             </div>
         @endforeach
 
-        <div class="hero-seam absolute inset-x-0 top-0 z-0 h-16" aria-hidden="true"></div>
 
         {{-- Everything readable sits on the page's own grid, so the headline
              lines up with the sections below it while the picture runs past

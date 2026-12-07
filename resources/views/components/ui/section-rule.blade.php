@@ -10,7 +10,7 @@
             // longer than the Arabic one, and nowrap pushed the action link
             // off a 320px screen (measured, i18n audit). One line still when
             // it fits; the rule takes whatever width is left.
-            'min-w-0 text-balance font-display font-bold uppercase tracking-[0.14em] text-g-950',
+            'min-w-0 text-balance font-display font-semibold uppercase tracking-[0.14em] text-g-950',
             'text-[0.8rem]' => ! $tight,
             'text-[0.75rem]' => $tight,
         ])>{{ $title }}</h2>

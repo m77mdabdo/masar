@@ -21,7 +21,7 @@
                 {{-- The lockup is artwork, the same in every edition: the
                      Arabic wordmark beside the Latin one. Not the site_name
                      setting, which is MASAR everywhere (owner's ruling). --}}
-                <span lang="ar" dir="rtl" class="font-display text-[1.5rem] font-bold leading-none text-g-700">مسار</span>
+                <span lang="ar" dir="rtl" class="font-display text-[1.5rem] font-semibold leading-none text-g-700">مسار</span>
             </a>
 
             <span class="hidden h-9 w-px shrink-0 bg-line lg:block" aria-hidden="true"></span>
