@@ -30,6 +30,7 @@ use App\Policies\UserPolicy;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\NullAiProvider;
 use App\Support\DemoContent;
+use App\Support\EditionReview;
 use App\Support\Settings;
 use App\View\Composers\NavigationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -53,6 +54,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Scoped, not a plain singleton: the answer is cached for the request
+        // that asked, and a request that approves a review and then renders the
+        // page it governs must not read the answer from before it.
+        $this->app->scoped(EditionReview::class);
+
         // Package translations under our edition codes (ur-pk → ur, zh-hans →
         // zh_CN). extend(), not a binding: the translation provider is
         // deferred and would re-bind the loader after this one, silently.

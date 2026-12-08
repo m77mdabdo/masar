@@ -73,7 +73,7 @@
                      cannot say a review happened that the register does not
                      record (R11). Arabic is the source and says nothing. --}}
                 @unless ($locale === \App\Support\Locales::default())
-                    <p>{{ \App\Support\EditionReview::isReviewed($locale) ? __('pages.standards.interface_reviewed') : __('pages.standards.interface_pending') }}</p>
+                    <p>{{ app(\App\Support\EditionReview::class)->isReviewed($locale) ? __('pages.standards.interface_reviewed') : __('pages.standards.interface_pending') }}</p>
                 @endunless
             </div>
 

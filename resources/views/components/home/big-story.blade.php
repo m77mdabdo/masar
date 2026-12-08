@@ -136,6 +136,10 @@
              button's 44px inset, with ~20px to spare — so the button stays on
              screen. 32rem is the floor, where the questions column still
              fits. --}}
+        {{-- The seam fade: the hero sits flush against the ticker above, and
+             this is what joins them. --}}
+        <div class="hero-seam absolute inset-x-0 top-0 z-0 h-16" aria-hidden="true"></div>
+
         <div class="relative z-10 mx-auto grid min-h-[34rem] w-full max-w-[1300px] lg:min-h-[clamp(32rem,min(max(36.25rem,calc(13.5rem_+_35vw)),calc(100svh_-_7rem)),53.75rem)] lg:grid-cols-[1.36fr_0.64fr]">
             {{-- The label sits at the top of the column and the story at the
                  bottom, so the space between them is the section's height doing

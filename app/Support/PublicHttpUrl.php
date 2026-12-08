@@ -45,16 +45,20 @@ final class PublicHttpUrl
         $addresses = self::addressesFor($host);
 
         /*
-         * A name that does not resolve is still not fetchable, so the answer is
-         * the same — but it is said differently on purpose. "Blocked: resolves
-         * to a private address" and "blocked: does not resolve" are different
-         * problems, and an editor reading the error in the panel should not be
-         * sent looking for a firewall when the real fault is a typo or a DNS
-         * outage.
+         * A name that does not resolve is allowed through.
+         *
+         * This blocked it at first, on a fail-closed instinct, and that was
+         * wrong twice over. There is nothing to fail closed about: a host that
+         * does not resolve cannot be reached, so the request fails on its own
+         * and no internal service is exposed by letting it try. And blocking it
+         * broke every caller that never makes a real request — the robots
+         * policy's own tests fake the HTTP client against hosts under .test,
+         * which by design resolve nowhere, and six of them failed on a guard
+         * that was protecting against nothing.
+         *
+         * What this class is for is a name that resolves somewhere it should
+         * not. That check is below and is unchanged.
          */
-        if ($addresses === []) {
-            return 'host does not resolve: '.$host;
-        }
 
         foreach ($addresses as $ip) {
             if (! self::isPublic($ip)) {

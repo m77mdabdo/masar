@@ -17,7 +17,7 @@
                     <span class="shrink-0 rounded-full bg-gold-ink px-2 py-0.5 text-[0.6875rem] font-semibold leading-tight text-cream">{{ __('site.demo.badge') }}</span>
                     <span class="truncate"><span class="sm:hidden">{{ __('site.demo.short') }}</span><span class="hidden sm:inline">{{ __('site.demo.long') }}</span></span>
                 </p>
-            @elseif (App\Support\EditionReview::needsNotice($locale))
+            @elseif (app(App\Support\EditionReview::class)->needsNotice($locale))
                 {{-- Not aria-hidden, and role="status": a reader of this edition
                      has to be told that every word in front of them is machine
                      translation nobody has checked, whether they can see the

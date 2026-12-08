@@ -26,15 +26,25 @@ use App\Models\TranslationReview;
  */
 final class EditionReview
 {
-    /** @var array<string, bool> */
-    private static array $memo = [];
+    /**
+     * Resolved from the container, not called statically.
+     *
+     * It was static, with a static memo, and the memo outlived the request:
+     * inside one test process the first answer for an edition was cached and
+     * the page kept reporting it after the review was approved. A per-request
+     * cache has to end with the request, and the container's singleton is what
+     * knows when that is.
+     *
+     * @var array<string, bool>
+     */
+    private array $memo = [];
 
     /**
      * The source edition is written by people and needs no notice.
      */
-    public static function needsNotice(string $locale): bool
+    public function needsNotice(string $locale): bool
     {
-        return $locale !== Locales::default() && ! self::isReviewed($locale);
+        return $locale !== Locales::default() && ! $this->isReviewed($locale);
     }
 
     /**
@@ -42,14 +52,14 @@ final class EditionReview
      * this edition is still a machine-assisted translation. Either one alone
      * would let the page claim a review that covers half of what a reader sees.
      */
-    public static function isReviewed(string $locale): bool
+    public function isReviewed(string $locale): bool
     {
-        if (array_key_exists($locale, self::$memo)) {
-            return self::$memo[$locale];
+        if (array_key_exists($locale, $this->memo)) {
+            return $this->memo[$locale];
         }
 
         if ($locale === Locales::default()) {
-            return self::$memo[$locale] = true;
+            return $this->memo[$locale] = true;
         }
 
         $statuses = TranslationReview::query()->where('locale', $locale)->pluck('status');
@@ -63,14 +73,15 @@ final class EditionReview
             ->where('translation_status', TranslationStatus::OwnerAuthorized)
             ->exists();
 
-        return self::$memo[$locale] = $interfaceApproved && ! $machineStoriesLive;
+        return $this->memo[$locale] = $interfaceApproved && ! $machineStoriesLive;
     }
 
     /**
-     * Tests seed and unseed reviews inside one process.
+     * For a request that changes the answer it already read — approving a
+     * review and then rendering the page it governs.
      */
-    public static function forget(): void
+    public function forget(): void
     {
-        self::$memo = [];
+        $this->memo = [];
     }
 }
