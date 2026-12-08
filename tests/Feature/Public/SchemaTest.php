@@ -170,14 +170,23 @@ it('lists every indexable page a reader can land on, and no page that is not', f
 
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
 
+    // Collected rather than asserted one by one: toContain()'s second argument
+    // is another expected value in Pest, not a message, so a loop of them
+    // asserts the XML contains the explanation.
+    $missing = [];
+
     foreach ([
         'web.home', 'web.markets', 'web.opportunities.index', 'web.reports.index',
         'web.issues.index', 'web.video.index', 'web.about', 'web.team',
         'web.editorial-standards', 'web.corrections', 'web.contact', 'web.advertise',
         'web.newsletter', 'web.privacy', 'web.terms', 'web.cookies',
     ] as $name) {
-        expect($xml)->toContain('<loc>'.route($name, 'ar', true).'</loc>', "missing from the sitemap: {$name}");
+        if (! str_contains($xml, '<loc>'.route($name, 'ar', true).'</loc>')) {
+            $missing[] = $name;
+        }
     }
+
+    expect($missing)->toBe([], 'missing from the sitemap: '.implode(', ', $missing));
 
     expect($xml)->toContain('<loc>'.route('web.issue.show', ['ar', $issue->slug], true).'</loc>');
 
