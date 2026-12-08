@@ -93,25 +93,38 @@ jobs:
         if: always()
         run: test -f suite.txt && tail -40 suite.txt || echo 'the suite did not run'
 
-      # Scoped to what this branch touched. The repository has never been run
-      # through Pint — `--test` on the whole tree fails on 28 pre-existing test
-      # files — so a tree-wide gate would only ever report debt that predates
-      # the change in front of it. Recorded in docs/DEFERRED.md; new work is
-      # held to the standard from here.
-      - name: Code style (changed files)
+      # Tree-wide, and in fix mode rather than --test.
+      #
+      # Pint had never been run across this repository, so the two obvious
+      # gates both failed in their own way: --test on the whole tree reported
+      # only debt older than the change in front of it, and a gate scoped to
+      # the files a branch touched held that branch to the standard for files
+      # it had merely added a line to — which is how one branch inherited 23
+      # issues in files it did not write.
+      #
+      # So it formats everything and hands the result back. The run fails while
+      # any PHP file is unformatted, and the uploaded patch is exactly the
+      # commit that makes it pass.
+      - name: Code style
         if: always()
         run: |
-          base=origin/${{ github.base_ref || 'main' }}
-          files=$(git diff --name-only --diff-filter=d "$base"...HEAD -- '*.php' | tr '\n' ' ')
-          if [ -z "$files" ]; then echo 'no PHP changed'; exit 0; fi
-          echo "checking: $files"
-          vendor/bin/pint --test $files
+          vendor/bin/pint
+          git diff --stat -- '*.php'
+          git diff -- '*.php' > pint.patch
+          test ! -s pint.patch
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: suite-output
           path: suite.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pint-patch
+          path: pint.patch
+          if-no-files-found: ignore
 
   audit:
     name: Dependency audit
