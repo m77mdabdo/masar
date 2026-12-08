@@ -128,6 +128,12 @@ return [
         // Paid placement must be disclosed to the reader, every time.
         'require_sponsor_name' => true,
 
+        // A report page offers a cover and a download. Publishing one without
+        // the file promises a reader something that is not there, and the
+        // cover is what the reports index is made of.
+        'require_report_file' => true,
+        'require_report_cover' => true,
+
         // A translated article publishes only once a person has reviewed it.
         // Machine output is a draft (docs/ENGINEERING.md §1: AI assists, a human approves).
         'require_translation_review' => true,
@@ -577,6 +583,15 @@ return [
 
         // What a single clip may weigh before it stops being worth self-hosting.
         'max_video_kb' => 10240,
+
+        // Reports. PDF only: it is the one format that renders the same on
+        // every device without us shipping a viewer, and the only one
+        // App\Rules\SafeDocument knows how to check.
+        'accepted_document' => ['application/pdf'],
+
+        // A report a reader downloads over mobile data. Past this it wants
+        // splitting or compressing, not a bigger limit.
+        'max_document_kb' => 20480,
     ],
 
 ];

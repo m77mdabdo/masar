@@ -72,6 +72,10 @@ return [
         'unknown_locale' => '未知语言：:locale',
     ],
     'upload' => [
+        'document_too_large' => '文件超过 :kb KB。',
+        'not_a_pdf' => '该文件不是有效的 PDF。',
+        'pdf_active_content' => '该文件含可执行内容（JavaScript 或嵌入文件）。请重新导出为只读报告。',
+        'pdf_truncated' => '文件不完整——上传似乎中断了。请重新上传。',
         'dimensions' => '图片任一边不得超过 :max 像素。',
         'not_an_image' => '该文件不是有效的 JPEG、PNG 或 WebP 图片。',
         'too_large' => '文件超过 :kb KB。',
