@@ -334,19 +334,28 @@ skips Filament's standard CRUD verbs, and fails on a custom method with no call
 site in `app/`, `resources/` or `routes/` would make it permanent. Worth doing;
 not worth the Day 6 slot.
 
-## A test that keeps the orphan sweep honest
+## A test that keeps the orphan sweep honest — built 2026-12-08
 
 `tasks/ORPHAN-SWEEP.md` found four real orphans across eleven categories, by
 greps run by hand. Exactly one of those categories now has a test behind it:
 `PanelAccessTest` fails on a Filament resource with no gate.
 
-The rest — a policy method with no caller, an action with no caller, a Blade
-component nothing renders, a permission nothing checks — were found once and are
-guarded by nothing. A single `tests/Feature/OrphanSweepTest.php` holding those
-four greps as invariants, each with an explicit allow-list for what we have
-decided to keep, would make the sweep permanent instead of remembered.
+**Built.** `tests/Feature/OrphanSweepTest.php` holds the other four as
+invariants, each with an allow-list whose entries carry a reason: a policy
+method with no caller, an Action with no caller, a Blade component nothing
+renders, a permission nothing checks.
 
-Worth a slot. Not worth Day 6.
+It found six dead components on its first run — the category the sweep had
+flagged and nothing guarded. Five were deleted (`ui/link`,
+`article/explore-card`, `data/stat`, `data/market-row`,
+`entity/company-card`), each one duplicated in spirit by a live template with
+its own deliberate shape. The sixth was the finding: `entity/person-card` was
+the only version that read the right column. The team page's hand-rolled copy
+read `role`, which is not a column on `person_translations` — the column is
+`title` — so no one's title had ever rendered on that page. The page now
+renders the component.
+
+`x-ads.slot` stays on the allow-list, with the ads ruling as its reason.
 
 ## A media library surface
 
