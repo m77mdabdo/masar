@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Articles\Schemas;
 
 use App\Enums\ArticleSection;
+use App\Rules\SafeImage;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -114,7 +115,7 @@ class ArticleBlocks
                     ->directory('articles/blocks')
                     ->maxSize((int) config('masar.media.max_upload_kb'))
                     ->acceptedFileTypes(config('masar.media.accepted'))
-                    ->rules([new \App\Rules\SafeImage])
+                    ->rules([new SafeImage])
                     ->required(),
                 TextInput::make('alt')->label(__('النص البديل'))->required()
                     ->helperText(__('مطلوب لكل صورة، بلا استثناء.')),

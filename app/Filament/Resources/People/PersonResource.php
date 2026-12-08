@@ -9,6 +9,7 @@ use App\Filament\Resources\People\Pages\EditPerson;
 use App\Filament\Resources\People\Pages\ListPeople;
 use App\Filament\Support\TranslationsField;
 use App\Models\Person;
+use App\Rules\SafeImage;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -82,7 +83,7 @@ class PersonResource extends Resource
                 ->image()
                 ->disk('public')
                 ->directory('people')
-                ->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new \App\Rules\SafeImage])
+                ->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new SafeImage])
                 ->acceptedFileTypes(config('masar.media.accepted')),
 
             /*
@@ -127,13 +128,13 @@ class PersonResource extends Resource
                 IconColumn::make('is_expert')->label(__('خبير'))->boolean(),
             ])
             ->filters([
-            /*
+                /*
              * Without this the six Restore and ForceDelete buttons on the Edit
              * page are unreachable: nothing listed a trashed record, so the
              * only way to one was to type its URL by hand. Buttons that cannot
              * be reached are not a safety net, they are a claim of one.
              */
-            TrashedFilter::make(),
+                TrashedFilter::make(),
                 TernaryFilter::make('is_expert')->label(__('خبير')),
             ])
             ->recordActions([EditAction::make()->label(__('تحرير'))]);

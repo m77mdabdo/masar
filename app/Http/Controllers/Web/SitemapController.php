@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Topic;
 use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Locales;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -76,7 +77,7 @@ class SitemapController
      */
     private function entries(): array
     {
-        $locales = \App\Support\Locales::enabled();
+        $locales = Locales::enabled();
         $categories = Category::query()->where('is_active', true)->get();
         $topics = Topic::query()->get();
         $entries = [];

@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\Company;
 use App\Models\HomepageLayout;
 use App\Models\Opportunity;
+use App\Queries\SearchArticlesQuery;
 use App\Support\ArabicNormaliser;
 use App\Support\EntityUrl;
 use Database\Seeders\ContentTranslationsSeeder;
@@ -80,5 +81,5 @@ it('keeps a Hindi word whole when folding a search, so it matches like any other
     $hit = Article::factory()->published()->create(['locale' => 'hi', 'title' => 'ज़ैज़फ़ून सैंड्स का पहला संयंत्र']);
     Article::factory()->published()->create(['locale' => 'hi', 'title' => 'जल फल नल']); // the letters, not the word
 
-    expect(app(\App\Queries\SearchArticlesQuery::class)('ज़ैज़फ़ून', 'hi')->pluck('id')->all())->toBe([$hit->id]);
+    expect(app(SearchArticlesQuery::class)('ज़ैज़फ़ून', 'hi')->pluck('id')->all())->toBe([$hit->id]);
 });

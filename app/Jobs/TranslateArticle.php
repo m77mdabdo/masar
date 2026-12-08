@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Services\Translation\NullTranslationProvider;
 use App\Services\Translation\SegmentGuard;
 use App\Services\Translation\TranslationProvider;
+use App\Services\Translation\TranslationRejected;
 use App\Support\TranslatableContent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -110,7 +111,7 @@ final class TranslateArticle implements ShouldBeUnique, ShouldQueue
             'translation_status' => TranslationStatus::Failed->value,
             // Our own rejection messages never quote content; a provider's
             // exception might, so only its class is kept.
-            'translation_error' => $e instanceof \App\Services\Translation\TranslationRejected
+            'translation_error' => $e instanceof TranslationRejected
                 ? mb_substr($e->getMessage(), 0, 500)
                 : class_basename($e),
             'translation_attempts' => $this->attempts(),

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Intelligence\Fetchers;
 
-use App\Support\PublicHttpUrl;
-use Throwable;
-use RuntimeException;
 use App\Models\Source;
+use App\Support\PublicHttpUrl;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
+use Throwable;
 
 /**
  * The only place this system talks to a publisher.

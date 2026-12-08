@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Models\Menu;
 use App\Models\MenuItem;
+use App\Models\Person;
 use Database\Seeders\CategorySeeder;
 use Database\Seeders\DemoContentSeeder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -33,7 +35,7 @@ it('resolves every url in every seeded menu', function (): void {
         // can be kept at all, not about what the page happens to contain today.
         $matched = collect(Route::getRoutes()->getRoutes())->contains(
             fn ($route): bool => $route->matches(
-                Illuminate\Http\Request::create($path, 'GET'),
+                Request::create($path, 'GET'),
                 includingMethod: true,
             ),
         );
@@ -61,7 +63,7 @@ it('names nobody on the team page while no real person is marked an expert', fun
     $this->seed(CategorySeeder::class);
     $this->seed(DemoContentSeeder::class);
 
-    expect(App\Models\Person::where('is_expert', true)->count())->toBe(0);
+    expect(Person::where('is_expert', true)->count())->toBe(0);
 
     // Whitespace-normalised: the sentence wraps across lines in the template,
     // and asserting on the raw HTML makes the test a hostage to reflowing a

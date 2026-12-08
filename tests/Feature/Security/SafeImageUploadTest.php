@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Rules\SafeImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Component\Finder\Finder;
 
 /*
  * Uploads are judged by their bytes, not their names, and are rebuilt from
@@ -80,7 +81,7 @@ it('guards every image upload field in the admin', function (): void {
     $uploads = 0;
     $guarded = 0;
 
-    foreach (\Symfony\Component\Finder\Finder::create()->files()->in(app_path('Filament'))->name('*.php') as $file) {
+    foreach (Finder::create()->files()->in(app_path('Filament'))->name('*.php') as $file) {
         $src = $file->getContents();
         $uploads += preg_match_all('/FileUpload::make\(/', $src);
         $guarded += substr_count($src, 'new \App\Rules\SafeImage');

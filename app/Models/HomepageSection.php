@@ -12,9 +12,8 @@ use Spatie\Activitylog\Support\LogOptions;
 
 class HomepageSection extends Model
 {
-    use LogsActivity;
-
     use HasFactory;
+    use LogsActivity;
 
     protected $fillable = [
         'layout_id',
@@ -62,5 +61,4 @@ class HomepageSection extends Model
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
-
 }

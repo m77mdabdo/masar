@@ -8,9 +8,9 @@ use App\Enums\EntityRole;
 use App\Models\Article;
 use App\Models\Company;
 use App\Models\Person;
+use App\Support\PublishedContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use App\Support\PublishedContent;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 

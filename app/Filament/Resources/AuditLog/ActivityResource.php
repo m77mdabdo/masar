@@ -6,6 +6,7 @@ namespace App\Filament\Resources\AuditLog;
 
 use App\Filament\Resources\AuditLog\Pages\ListActivities;
 use App\Models\User;
+use App\Support\AuditDescription;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
 use Filament\Resources\Resource;
@@ -98,7 +99,7 @@ class ActivityResource extends Resource
                     ->color(fn (?string $state): string => $state === 'article.published' ? 'success' : 'gray'),
 
                 TextColumn::make('description')->label(__('الوصف'))->wrap()->limit(60)
-                    ->formatStateUsing(fn (Activity $record): string => \App\Support\AuditDescription::present($record)),
+                    ->formatStateUsing(fn (Activity $record): string => AuditDescription::present($record)),
 
                 TextColumn::make('causer.name')->label(__('المستخدم'))->placeholder(__('النظام')),
 
@@ -120,7 +121,7 @@ class ActivityResource extends Resource
                     ->formatStateUsing(function ($state): string {
                         $props = $state instanceof Collection ? $state->all() : (array) $state;
 
-                        $transition = \App\Support\AuditDescription::transition($props);
+                        $transition = AuditDescription::transition($props);
                         if ($transition !== null) {
                             return $transition;
                         }

@@ -10,6 +10,7 @@ use App\Enums\ContentType;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Models\Article;
 use App\Models\Topic;
+use App\Rules\SafeImage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder as BlockBuilder;
 use Filament\Forms\Components\DatePicker;
@@ -175,7 +176,7 @@ class ArticleForm
                     ->imageEditor()
                     ->maxSize((int) config('masar.media.max_upload_kb'))
                     ->acceptedFileTypes(config('masar.media.accepted'))
-                    ->rules([new \App\Rules\SafeImage])
+                    ->rules([new SafeImage])
                     ->helperText(__('مطلوبة للنشر — كل بطاقات العرض والقوائم تعتمد عليها.'))
                     ->columnSpanFull(),
 

@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnforceAdminSessionLifetime;
 use App\Http\Middleware\EnsurePublishersUseTwoFactor;
+use App\Http\Middleware\SetAdminLocale;
+use App\Support\Locales;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Enums\ThemeMode;
+use Filament\Forms\Components\Select;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -17,6 +22,8 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -65,7 +72,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2rem')
             // Initials drawn locally: the default fetched ui-avatars.com with each staff name.
-            ->defaultAvatarProvider(\App\Filament\Support\InitialsAvatarProvider::class)
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->favicon(asset('favicon.ico'))
 
             /*
@@ -109,27 +116,27 @@ class AdminPanelProvider extends PanelProvider
             // because Livewire's update requests (validation errors, action
             // notifications) only re-run persistent middleware: without it an
             // English editor's errors came back in Arabic.
-            ->middleware([\App\Http\Middleware\SetAdminLocale::class], isPersistent: true)
+            ->middleware([SetAdminLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
                 EnforceAdminSessionLifetime::class,
             ])
-            ->renderHook(\Filament\View\PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): \Illuminate\Contracts\View\View => view('filament.auth.languages'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.auth.languages'))
             ->userMenuItems([
-                \Filament\Actions\Action::make('language')
-                    ->label(fn (): string => __('admin.language.menu').': '.\App\Support\Locales::name(app()->getLocale()))
+                Action::make('language')
+                    ->label(fn (): string => __('admin.language.menu').': '.Locales::name(app()->getLocale()))
                     ->icon('heroicon-o-language')
                     ->schema([
-                        \Filament\Forms\Components\Select::make('locale')
+                        Select::make('locale')
                             ->label(fn (): string => __('admin.language.menu'))
-                            ->options(fn (): array => collect(\App\Support\Locales::codes())
-                                ->mapWithKeys(fn (string $c): array => [$c => \App\Support\Locales::name($c)])->all())
+                            ->options(fn (): array => collect(Locales::codes())
+                                ->mapWithKeys(fn (string $c): array => [$c => Locales::name($c)])->all())
                             ->default(fn (): string => app()->getLocale())
                             ->required(),
                     ])
                     ->action(function (array $data): void {
                         $code = (string) $data['locale'];
-                        if (\App\Support\Locales::exists($code)) {
+                        if (Locales::exists($code)) {
                             auth()->user()->forceFill(['locale' => $code])->save();
                         }
                         redirect(request()->header('referer') ?: filament()->getUrl());

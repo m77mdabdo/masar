@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Support\Locales;
 use DomainException;
 
 /**
@@ -24,7 +25,7 @@ final class TranslationNotAllowed extends DomainException
 
     public static function exists(string $locale): self
     {
-        return new self(__('admin.translation.exists', ['locale' => \App\Support\Locales::name($locale)]));
+        return new self(__('admin.translation.exists', ['locale' => Locales::name($locale)]));
     }
 
     public static function notATranslation(): self

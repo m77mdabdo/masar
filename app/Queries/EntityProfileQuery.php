@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Queries;
 
+use App\Enums\ContentType;
 use App\Models\Company;
 use App\Models\EntityMention;
 use App\Models\Person;
 use App\Models\Topic;
 use App\Support\PublishedContent;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -263,7 +265,7 @@ final class EntityProfileQuery
      * given these articles, who turns up in them. One grouped count and one
      * hydration pass per type.
      *
-     * @param  \Illuminate\Database\Query\Builder  $articleIds  a subquery selecting article ids
+     * @param  Builder  $articleIds  a subquery selecting article ids
      * @return Collection<string, Collection<int, array{name: string, slug: string, count: int}>>
      */
     public static function entitiesInArticles($articleIds, int $perType = 6): Collection
@@ -303,7 +305,7 @@ final class EntityProfileQuery
 
     private function contentTypeLabel(string $key): string
     {
-        $type = \App\Enums\ContentType::tryFrom($key);
+        $type = ContentType::tryFrom($key);
 
         return $type?->label() ?? $key;
     }

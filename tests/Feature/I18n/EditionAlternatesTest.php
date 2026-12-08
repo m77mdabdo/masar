@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\TranslationStatus;
+use App\Http\Middleware\SetLocale;
 use App\Models\Article;
 use App\Models\HomepageLayout;
+use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Settings;
 
 /*
  * hreflang, the switcher and the sitemap answer one question — which editions
@@ -109,9 +112,9 @@ it('hides the switcher while a single edition is live', function (): void {
 });
 
 it('remembers the chosen edition for the bare root', function (): void {
-    $this->get('/en')->assertOk()->assertCookie(\App\Http\Middleware\SetLocale::COOKIE, 'en');
+    $this->get('/en')->assertOk()->assertCookie(SetLocale::COOKIE, 'en');
 
-    $this->withCookie(\App\Http\Middleware\SetLocale::COOKIE, 'fr')
+    $this->withCookie(SetLocale::COOKIE, 'fr')
         ->get('/', ['Accept-Language' => 'ar'])
         ->assertRedirect(route('web.home', 'fr'));
 });
@@ -121,7 +124,7 @@ it('gives the sitemap reciprocal hreflang sets', function (): void {
     $en = translated($source, 'en', true);
     $urls = app(EntityUrl::class);
     // Demo mode hides the sitemap; this is the published site's sitemap.
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
 
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
     $ar = $urls->for($source, 'ar', true);

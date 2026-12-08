@@ -7,10 +7,10 @@ namespace App\Services\Intelligence;
 use App\Enums\DocumentType;
 use App\Models\Company;
 use App\Models\Source;
-use Illuminate\Support\Facades\Cache;
 use App\Support\ArabicNormaliser;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Source trust × document type × entity match × recency, 0–100.

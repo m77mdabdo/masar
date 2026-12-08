@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\HomepageLayout;
 use App\Models\Media;
 use Database\Factories\Support\ArabicContent;
+use Database\Seeders\ImageLibrarySeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\View\ComponentAttributeBag;
 
@@ -239,7 +240,7 @@ it('describes every seeded backdrop without naming a city', function (): void {
     // The seeded backdrops are generated illustrations. Checked on the
     // seeder's own list, so a third added later is held to the same rule
     // without anyone remembering to add a fixture.
-    $backdrops = (new ReflectionClassConstant(Database\Seeders\ImageLibrarySeeder::class, 'BACKDROPS'))->getValue();
+    $backdrops = (new ReflectionClassConstant(ImageLibrarySeeder::class, 'BACKDROPS'))->getValue();
 
     expect($backdrops)->toHaveCount(2);
 

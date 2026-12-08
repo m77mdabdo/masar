@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Article;
 use Illuminate\Support\Facades\File;
+use Illuminate\View\ComponentAttributeBag;
 
 /**
  * Accessibility properties that a template edit can quietly remove.
@@ -58,7 +59,7 @@ it('gives a silent clip a text alternative and says that it is silent', function
         'description' => null,
         'ratio' => 'hero',
         'autoplay' => false,
-        'attributes' => new Illuminate\View\ComponentAttributeBag,
+        'attributes' => new ComponentAttributeBag,
     ])->render();
 
     expect($html)->toContain('aria-describedby')
@@ -84,7 +85,7 @@ it('claims nothing about sound when nobody measured it', function (): void {
         'description' => null,
         'ratio' => 'hero',
         'autoplay' => false,
-        'attributes' => new Illuminate\View\ComponentAttributeBag,
+        'attributes' => new ComponentAttributeBag,
     ])->render();
 
     // has_audio is absent, so the player describes the footage and says nothing

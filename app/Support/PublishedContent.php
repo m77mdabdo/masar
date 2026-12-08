@@ -23,7 +23,7 @@ final class PublishedContent
      * A live article: published, not in the future, not deleted.
      *
      * @param  string  $table  the articles table or its alias in the query
-     * @return array{0: string, 1: array<int, string>}  [sql, bindings]
+     * @return array{0: string, 1: array<int, string>} [sql, bindings]
      */
     public static function articleCondition(string $table = 'articles'): array
     {

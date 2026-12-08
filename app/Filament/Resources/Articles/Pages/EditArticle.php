@@ -16,6 +16,7 @@ use App\Filament\Resources\Articles\Support\ArticleTransitionActions;
 use App\Filament\Resources\Articles\Support\GateTabMap;
 use App\Filament\Resources\Articles\Support\TranslationActions;
 use App\Models\Article;
+use App\Support\Locales;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -49,7 +50,7 @@ class EditArticle extends EditRecord
     {
         /** @var Article $article */
         $article = $this->getRecord();
-        $name = fn (Article $a): string => \App\Support\Locales::name($a->locale);
+        $name = fn (Article $a): string => Locales::name($a->locale);
         $state = fn (Article $a): string => trim(($a->translation_status?->label() ?? '')
             .($a->translationIsOutdated() ? ' · '.__('admin.translation.outdated') : ''), ' ·');
 

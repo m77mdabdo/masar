@@ -7,8 +7,8 @@ namespace App\Console\Commands;
 use App\Actions\Articles\SyncArticleEntities;
 use App\Actions\Articles\SyncArticleTopics;
 use App\Actions\Articles\UpdateGateFailuresCount;
-use Illuminate\Console\Command;
 use App\Support\PublishedContent;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,8 +27,7 @@ class RecountCommand extends Command
         SyncArticleTopics $topics,
         SyncArticleEntities $entities,
         UpdateGateFailuresCount $gateCount,
-    ): int
-    {
+    ): int {
         $dryRun = (bool) $this->option('dry-run');
 
         $drift = [

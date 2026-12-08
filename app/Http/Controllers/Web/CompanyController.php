@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Models\Company;
-use App\Queries\EntityProfileQuery;
 use App\Queries\EntityContentQuery;
+use App\Queries\EntityProfileQuery;
 use Illuminate\Contracts\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Media;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -35,7 +36,7 @@ it('never leaves a model open to mass assignment', function (): void {
          * comes through addMedia(). Recorded as an exception rather than left
          * as an apparent violation of the rule.
          */
-        if ($class === App\Models\Media::class) {
+        if ($class === Media::class) {
             continue;
         }
 

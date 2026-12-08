@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Subscribers;
 
-use App\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use App\Enums\SubscriberStatus;
+use App\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use App\Models\Subscriber;
 use BackedEnum;
 use Filament\Actions\BulkAction;

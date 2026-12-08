@@ -7,11 +7,13 @@ namespace App\Models;
 use App\Actions\Articles\EvaluatePublishGate;
 use App\Enums\ArticleStatus;
 use App\Enums\ContentType;
+use App\Enums\TranslationStatus;
 use App\Exceptions\DisclosureCannotBeWithdrawn;
 use App\Exceptions\IllustrativeMediaRejected;
 use App\Models\Concerns\IsDemoContent;
 use App\Support\EditionReview;
 use App\Support\MediaConversions;
+use App\Support\TranslatableContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -101,7 +103,7 @@ class Article extends Model implements HasMedia
             'scheduled_for' => 'datetime',
             'updated_content_at' => 'datetime',
             'fact_checked_at' => 'datetime',
-            'translation_status' => \App\Enums\TranslationStatus::class,
+            'translation_status' => TranslationStatus::class,
             'translation_attempts' => 'integer',
             'translated_at' => 'datetime',
             'translation_reviewed_at' => 'datetime',
@@ -309,7 +311,7 @@ class Article extends Model implements HasMedia
             return false;
         }
 
-        return ! hash_equals($this->source_hash, app(\App\Support\TranslatableContent::class)->hash($this->source));
+        return ! hash_equals($this->source_hash, app(TranslatableContent::class)->hash($this->source));
     }
 
     /**

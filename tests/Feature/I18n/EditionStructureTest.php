@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Filament\Pages\ManageSettings;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\MenuItem;
+use App\Models\Setting;
+use App\Support\Settings;
 use Database\Seeders\EditionLabelsSeeder;
 use Illuminate\Support\Facades\DB;
 
@@ -40,12 +44,12 @@ it('resolves a per-edition setting to the current edition and leaves other setti
     expect(setting('identity.tagline'))->toBe('معلومات سے موقع تک');
 
     // A list is not a per-edition map.
-    app(\App\Support\Settings::class)->set('market.ticker', [['label' => 'TASI']]);
+    app(Settings::class)->set('market.ticker', [['label' => 'TASI']]);
     expect(setting('market.ticker'))->toBe([['label' => 'TASI']]);
 });
 
 it('marks a name that fell back to another edition with that edition’s lang and dir', function (): void {
-    $company = \App\Models\Company::factory()->create();
+    $company = Company::factory()->create();
     $company->translations()->delete();
     $company->translations()->create(['locale' => 'ar', 'name' => 'مرقاة <للتعليم>']);
     $company->load('translations');
@@ -85,7 +89,7 @@ it('keeps the brand MASAR in every edition', function (string $code): void {
 })->with(['ar', 'en', 'ur-pk', 'zh-hans']);
 
 it('stores each edition of a per-edition setting independently', function (): void {
-    $settings = app(\App\Support\Settings::class);
+    $settings = app(Settings::class);
 
     $settings->setEditions('identity.tagline', ['en' => 'Signals, not noise']);
     $settings->setEditions('identity.tagline', ['fr' => 'Des signaux, pas du bruit']);
@@ -97,28 +101,28 @@ it('stores each edition of a per-edition setting independently', function (): vo
         ->and($tagline['ar'])->toBe('من المعلومة إلى الفرصة');
 
     // Persisted, not only memoised.
-    expect(\App\Models\Setting::query()->where('key', 'identity.tagline')->exists())->toBeTrue();
+    expect(Setting::query()->where('key', 'identity.tagline')->exists())->toBeTrue();
     app()->setLocale('fr');
-    expect(app(\App\Support\Settings::class)->get('identity.tagline'))->toBe('Des signaux, pas du bruit');
+    expect(app(Settings::class)->get('identity.tagline'))->toBe('Des signaux, pas du bruit');
 });
 
 it('reads a tagline stored before it was per edition as the Arabic one', function (): void {
-    app(\App\Support\Settings::class)->set('identity.tagline', 'شعار قديم');
+    app(Settings::class)->set('identity.tagline', 'شعار قديم');
 
-    expect(app(\App\Support\Settings::class)->editions('identity.tagline'))
+    expect(app(Settings::class)->editions('identity.tagline'))
         ->toMatchArray(['ar' => 'شعار قديم', 'en' => 'From information to opportunity']);
 });
 
 it('saves one edition from the settings page without overwriting another', function (): void {
-    $settings = app(\App\Support\Settings::class);
+    $settings = app(Settings::class);
     $settings->setEditions('identity.descriptor', ['ur-pk' => 'اردو وضاحت']);
 
     $this->actingAs(staff('super_admin'));
-    \Pest\Livewire\livewire(\App\Filament\Pages\ManageSettings::class)
+    \Pest\Livewire\livewire(ManageSettings::class)
         ->set('data.identity__descriptor.en', 'Business · Markets')
         ->call('save');
 
-    $saved = app(\App\Support\Settings::class)->editions('identity.descriptor');
+    $saved = app(Settings::class)->editions('identity.descriptor');
     expect($saved['en'])->toBe('Business · Markets')
         ->and($saved['ur-pk'])->toBe('اردو وضاحت');
 });

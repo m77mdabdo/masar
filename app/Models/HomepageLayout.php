@@ -16,10 +16,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
 
 class HomepageLayout extends Model implements HasMedia
 {
-    use LogsActivity;
-
     use HasFactory;
     use InteractsWithMedia;
+    use LogsActivity;
 
     protected $fillable = [
         'name',
@@ -110,5 +109,4 @@ class HomepageLayout extends Model implements HasMedia
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
     }
-
 }

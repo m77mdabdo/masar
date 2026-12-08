@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Article;
+use Database\Factories\Support\ArabicContent;
 use Illuminate\View\ComponentAttributeBag;
 
 /**
@@ -58,12 +60,12 @@ it('drops only the incomplete figure when a complete one is present', function (
 });
 
 it('gives the factory figures a source and a date, and a value that fits its label', function (): void {
-    $units = collect(Database\Factories\Support\ArabicContent::KEY_NUMBERS)
+    $units = collect(ArabicContent::KEY_NUMBERS)
         ->keyBy('label')
         ->map(fn (array $n): string => $n['unit']);
 
     for ($i = 0; $i < 25; $i++) {
-        $numbers = App\Models\Article::factory()->make()->key_numbers;
+        $numbers = Article::factory()->make()->key_numbers;
 
         foreach ($numbers as $number) {
             expect($number)->toHaveKeys(['value', 'label', 'source', 'as_of'])

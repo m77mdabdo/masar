@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\Support\ImageCatalogue;
 use Symfony\Component\Process\Process;
 
 /**
@@ -103,7 +104,7 @@ it('keeps the tracked media directory under the repository budget', function ():
 });
 
 it('catalogues only files that exist', function (): void {
-    $entries = \Database\Seeders\Support\ImageCatalogue::entries();
+    $entries = ImageCatalogue::entries();
 
     $missing = [];
 

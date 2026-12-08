@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Intelligence\Fetchers;
 
 use App\Support\PublicHttpUrl;
-use RuntimeException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Throwable;
 
 /**

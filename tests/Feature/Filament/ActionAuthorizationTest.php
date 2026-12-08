@@ -113,8 +113,8 @@ it('makes every Filament action say who may use it', function (): void {
 
     expect($unauthorized)->toBe([], sprintf(
         "Filament actions with no authorize(), authorizeIndividualRecords(), visible() or hidden():\n  %s\n\n".
-        "Filament allows an action it cannot resolve a rule for. Add the check, ".
-        "or add the action to the exemption list in this test with the reason.",
+        'Filament allows an action it cannot resolve a rule for. Add the check, '.
+        'or add the action to the exemption list in this test with the reason.',
         implode("\n  ", $unauthorized),
     ));
 });

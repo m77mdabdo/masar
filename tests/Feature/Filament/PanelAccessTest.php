@@ -7,7 +7,6 @@ use App\Filament\Resources\Subscribers\SubscriberResource;
 use App\Filament\Resources\Topics\TopicResource;
 use App\Models\Subscriber;
 use Filament\Resources\Resource;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 

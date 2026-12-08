@@ -20,7 +20,7 @@ namespace App\Support;
 final class SafeUrl
 {
     /**
-     * @return string|null  the URL if it is safe to link to, otherwise null
+     * @return string|null the URL if it is safe to link to, otherwise null
      */
     public static function external(?string $url): ?string
     {

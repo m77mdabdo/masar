@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\SubscriberStatus;
 use App\Models\Concerns\IsDemoContent;
+use App\Support\Locales;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,7 +29,7 @@ class Subscriber extends Model implements HasLocalePreference
      */
     public function preferredLocale(): string
     {
-        return \App\Support\Locales::exists((string) $this->locale) ? (string) $this->locale : \App\Support\Locales::default();
+        return Locales::exists((string) $this->locale) ? (string) $this->locale : Locales::default();
     }
 
     /** How long a confirmation link stays good. */

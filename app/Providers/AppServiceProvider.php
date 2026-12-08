@@ -29,10 +29,14 @@ use App\Policies\TaxonomyPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\NullAiProvider;
+use App\Services\Translation\NullTranslationProvider;
+use App\Services\Translation\TranslationProvider;
 use App\Support\DemoContent;
 use App\Support\EditionReview;
+use App\Support\EditionTranslationLoader;
 use App\Support\Settings;
 use App\View\Composers\NavigationComposer;
+use Filament\Forms\Components\FileUpload;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -41,8 +45,10 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Contracts\Role as RoleContract;
 use Spatie\Permission\Events\RoleAttachedEvent;
@@ -63,7 +69,7 @@ class AppServiceProvider extends ServiceProvider
         // zh_CN). extend(), not a binding: the translation provider is
         // deferred and would re-bind the loader after this one, silently.
         $this->app->extend('translation.loader', function ($loader, $app) {
-            $edition = new \App\Support\EditionTranslationLoader(
+            $edition = new EditionTranslationLoader(
                 $app['files'],
                 [base_path('vendor/laravel/framework/src/Illuminate/Translation/lang'), $app['path.lang']],
             );
@@ -82,8 +88,8 @@ class AppServiceProvider extends ServiceProvider
 
         // One driver ships, by ruling: no outside translation service. A real
         // one is added to this match and selected in config, never hard-wired.
-        $this->app->bind(\App\Services\Translation\TranslationProvider::class, fn () => match (config('masar.translation.driver')) {
-            default => new \App\Services\Translation\NullTranslationProvider,
+        $this->app->bind(TranslationProvider::class, fn () => match (config('masar.translation.driver')) {
+            default => new NullTranslationProvider,
         });
 
         // One instance per request: settings are read on nearly every page and
@@ -97,9 +103,9 @@ class AppServiceProvider extends ServiceProvider
         // keys Chinese as zh_CN, so those three panels showed "Remove" and
         // "Cancel" in English. FilePond reads its options from data-* on the
         // input it is created from; these are ours, in every edition.
-        \Filament\Forms\Components\FileUpload::configureUsing(fn (\Filament\Forms\Components\FileUpload $upload) => $upload->extraInputAttributes(
+        FileUpload::configureUsing(fn (FileUpload $upload) => $upload->extraInputAttributes(
             fn (): array => collect((array) __('admin.filepond'))
-                ->mapWithKeys(fn (string $label, string $option): array => ['data-'.\Illuminate\Support\Str::kebab($option) => $label])
+                ->mapWithKeys(fn (string $label, string $option): array => ['data-'.Str::kebab($option) => $label])
                 ->all(),
             merge: true,
         ));
@@ -107,7 +113,7 @@ class AppServiceProvider extends ServiceProvider
         // Production is HTTPS only; generate every URL that way even when the
         // edge terminates TLS and forwards plain HTTP.
         if ($this->app->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         /*

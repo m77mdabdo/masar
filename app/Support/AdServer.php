@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\AdCreative;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Throwable;
 
@@ -75,7 +76,7 @@ final class AdServer
             $redis->hincrby(self::BUFFER, (string) $id, -$taken);
 
             $updated += AdCreative::query()->whereKey($id)->update([
-                'impressions' => \Illuminate\Support\Facades\DB::raw("impressions + {$taken}"),
+                'impressions' => DB::raw("impressions + {$taken}"),
             ]);
         }
 
