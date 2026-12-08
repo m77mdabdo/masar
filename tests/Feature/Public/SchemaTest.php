@@ -191,9 +191,11 @@ it('lists every indexable page a reader can land on, and no page that is not', f
     expect($xml)->toContain('<loc>'.route('web.issue.show', ['ar', $issue->slug], true).'</loc>');
 
     // Search renders noindex, and a noindex URL in a sitemap is reported as an
-    // error. So are the newsletter's confirm and unsubscribe pages.
+    // error. The newsletter's unsubscribe page takes a subscriber, so it has no
+    // URL to leave out — its absence is structural, and the path is checked
+    // rather than a generated link.
     expect($xml)->not->toContain(route('web.search', 'ar', true))
-        ->not->toContain(route('web.newsletter.unsubscribe', 'ar', true));
+        ->not->toContain('/ar/newsletter/unsubscribe');
 });
 
 it('produces a news sitemap limited to the last 48 hours', function (): void {
