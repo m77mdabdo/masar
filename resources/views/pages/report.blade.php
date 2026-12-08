@@ -24,6 +24,10 @@
 
     The body still renders underneath, because a report with no summary on the
     page is a download nobody can judge before spending the bandwidth.
+
+    contrast-safe: the header paints g-950, where gold measures 7.32 and cream
+    15.79. Gold is 2.16 on cream and is never a foreground there — that is what
+    --color-gold-ink exists for, and it is what the body of this page uses.
 --}}
 <x-layout.public
     :title="$article->meta_title ?: $article->title"
