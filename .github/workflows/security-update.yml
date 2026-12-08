@@ -51,7 +51,7 @@ jobs:
       # on for the repository, and it is off by default — so the result of the
       # update has to survive that step failing. With the lockfile uploaded,
       # the patch can be taken from the run and committed by hand.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-update
