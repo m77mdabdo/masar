@@ -315,11 +315,13 @@ it('does not call two companies’ results the same story, however close the sen
     $urls = app(UrlNormaliser::class);
     $simhash = app(SimHash::class);
 
-    $aramco = Company::factory()->create(['slug' => 'aramco']);
-    $aramco->translations()->create(['locale' => 'ar', 'name' => 'أرامكو']);
+    // updateOrCreate, not create: the factory already writes an Arabic
+    // translation, and (company_id, locale) is unique.
+    Company::factory()->create(['slug' => 'aramco'])
+        ->translations()->updateOrCreate(['locale' => 'ar'], ['name' => 'أرامكو']);
 
-    $sabic = Company::factory()->create(['slug' => 'sabic']);
-    $sabic->translations()->create(['locale' => 'ar', 'name' => 'سابك']);
+    Company::factory()->create(['slug' => 'sabic'])
+        ->translations()->updateOrCreate(['locale' => 'ar'], ['name' => 'سابك']);
 
     $first = 'أرامكو تعلن نتائج الربع الثالث';
     $second = 'سابك تعلن نتائج الربع الثالث';
@@ -353,8 +355,8 @@ it('still flags a rewrite about the same company', function (): void {
     $urls = app(UrlNormaliser::class);
     $simhash = app(SimHash::class);
 
-    $aramco = Company::factory()->create(['slug' => 'aramco']);
-    $aramco->translations()->create(['locale' => 'ar', 'name' => 'أرامكو']);
+    Company::factory()->create(['slug' => 'aramco'])
+        ->translations()->updateOrCreate(['locale' => 'ar'], ['name' => 'أرامكو']);
 
     $original = 'أرامكو تعلن نتائج الربع الثالث';
     $rewrite = 'عاجل: أرامكو تعلن نتائج الربع الثالث';

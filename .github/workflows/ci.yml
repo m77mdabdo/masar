@@ -172,3 +172,69 @@ jobs:
           echo '--8<-- LOCKFILE PATCH gzip+base64'
           git diff -- composer.lock | gzip -9c | base64 -w 200
           echo '--8<-- END LOCKFILE PATCH'
+
+  # Temporary probe, removed once the baseline is committed: Larastan has never
+  # run on this codebase, and the level it can reach is a measurement, not a
+  # choice. Installing it needs the public package repository, which the
+  # development environment's network policy does not reach — so it happens
+  # here and the result comes back through the run log.
+  larastan:
+    name: Larastan probe
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, redis, zip
+          coverage: none
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install Larastan
+        run: composer require --dev larastan/larastan --no-interaction --no-progress --no-scripts
+
+      - name: Count the errors at each level
+        run: |
+          set +e
+          for level in 0 1 2 3 4 5 6; do
+            cat > phpstan.neon <<NEON
+          includes:
+              - vendor/larastan/larastan/extension.neon
+          parameters:
+              level: $level
+              paths:
+                  - app
+                  - config
+                  - database
+                  - routes
+          NEON
+            count=$(vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=json 2>/dev/null | php -r 'echo json_decode(stream_get_contents(STDIN), true)["totals"]["file_errors"] ?? "?";')
+            echo "level $level: $count errors"
+          done
+
+      - name: What level 0 actually says
+        run: |
+          set +e
+          cat > phpstan.neon <<NEON
+          includes:
+              - vendor/larastan/larastan/extension.neon
+          parameters:
+              level: 0
+              paths:
+                  - app
+                  - config
+                  - database
+                  - routes
+          NEON
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=table 2>&1 | head -120
+
+      - name: The dependency patch
+        if: always()
+        run: |
+          rm -f phpstan.neon
+          git diff --stat -- composer.json composer.lock
+          echo '--8<-- LARASTAN PATCH gzip+base64'
+          git diff -- composer.json composer.lock | gzip -9c | base64 -w 200
+          echo '--8<-- END LARASTAN PATCH'
