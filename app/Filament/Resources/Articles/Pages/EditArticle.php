@@ -117,8 +117,21 @@ class EditArticle extends EditRecord
 
     protected function beforeSave(): void
     {
-        // A snapshot before every meaningful update, so a bad edit is recoverable.
-        app(CreateArticleRevision::class)($this->getRecord(), auth()->user());
+        /*
+         * A snapshot before every meaningful update.
+         *
+         * "So a bad edit is recoverable" is what this said, and it was not
+         * true: nothing in the panel can read a revision, view one or restore
+         * one. The snapshot is real and is worth keeping — it is the only
+         * record of what a story said before an edit — but the recovery it
+         * describes is a job, not a fact, and it is in docs/DEFERRED.md with
+         * what building it needs.
+         *
+         * Skipped when nothing editorial changed: there was no dirty check, so
+         * opening a story and pressing save wrote a full JSON copy of it plus
+         * two queries, and the table grew without bound on no-op saves.
+         */
+        app(CreateArticleRevision::class)->ifChanged($this->getRecord(), auth()->user());
     }
 
     protected function afterSave(): void

@@ -23,6 +23,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
@@ -172,6 +173,13 @@ class OpportunityResource extends Resource
                 TextColumn::make('published_at')->label(__('النشر'))->dateTime('Y-m-d')->placeholder('—')->sortable(),
             ])
             ->filters([
+            /*
+             * Without this the six Restore and ForceDelete buttons on the Edit
+             * page are unreachable: nothing listed a trashed record, so the
+             * only way to one was to type its URL by hand. Buttons that cannot
+             * be reached are not a safety net, they are a claim of one.
+             */
+            TrashedFilter::make(),
                 SelectFilter::make('potential')->label(__('الحجم'))->options(OpportunityPotential::options())->multiple(),
                 SelectFilter::make('status')->label(__('الحالة'))->options(['open' => __('مفتوحة'), 'closed' => __('مغلقة')]),
                 SelectFilter::make('industry')->label(__('القطاع'))->relationship('industry', 'slug')->searchable()->preload(),

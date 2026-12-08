@@ -22,6 +22,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
@@ -126,6 +127,13 @@ class PersonResource extends Resource
                 IconColumn::make('is_expert')->label(__('خبير'))->boolean(),
             ])
             ->filters([
+            /*
+             * Without this the six Restore and ForceDelete buttons on the Edit
+             * page are unreachable: nothing listed a trashed record, so the
+             * only way to one was to type its URL by hand. Buttons that cannot
+             * be reached are not a safety net, they are a claim of one.
+             */
+            TrashedFilter::make(),
                 TernaryFilter::make('is_expert')->label(__('خبير')),
             ])
             ->recordActions([EditAction::make()->label(__('تحرير'))]);

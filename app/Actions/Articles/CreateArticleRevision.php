@@ -16,6 +16,23 @@ use App\Models\User;
  */
 class CreateArticleRevision
 {
+    /**
+     * Snapshot only when the editorial substance differs from the last one.
+     *
+     * There was no such check, so opening a story and pressing save with no
+     * change wrote a full JSON copy of it, every time, for ever.
+     */
+    public function ifChanged(Article $article, User $actor, ?string $note = null): ?ArticleRevision
+    {
+        $latest = $article->revisions()->latest('id')->first();
+
+        if ($latest !== null && $latest->snapshot == $this->snapshot($article)) {
+            return null;
+        }
+
+        return $this($article, $actor, $note);
+    }
+
     public function __invoke(Article $article, User $actor, ?string $note = null): ArticleRevision
     {
         return $article->revisions()->create([
