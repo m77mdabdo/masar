@@ -74,10 +74,11 @@ it('refuses an image past the size or dimension limits', function (): void {
     expect(passes(upload(jpegBytes(), 'big.jpg')))->toBeFalse();
 });
 
-it('guards every image upload field in the admin', function (): void {
-    // A new upload field without the rule fails here, not in production.
+it('guards every upload field in the admin', function (): void {
+    // A new upload field without a rule fails here, not in production.
     $uploads = 0;
-    $guarded = 0;
+    $images = 0;
+    $documents = 0;
 
     foreach (Finder::create()->files()->in(app_path('Filament'))->name('*.php') as $file) {
         $src = $file->getContents();
@@ -86,8 +87,18 @@ it('guards every image upload field in the admin', function (): void {
         // the fully-qualified spelling only, so the first Pint pass over the
         // repository shortened every one of them and the count went to zero —
         // a test of how the rule is written rather than whether it is there.
-        $guarded += preg_match_all('/new\s+(?:\\\\?App\\\\Rules\\\\)?SafeImage\b/', $src);
+        $images += preg_match_all('/new\s+(?:\\\\?App\\\\Rules\\\\)?SafeImage\b/', $src);
+        // Two kinds of upload, two rules. An image is re-encoded; a PDF is
+        // not, and SafeDocument says so rather than implying otherwise — see
+        // its docblock. What this test holds is that no upload field has
+        // neither rule.
+        $documents += preg_match_all('/new\s+(?:\\\\?App\\\\Rules\\\\)?SafeDocument\b/', $src);
     }
 
-    expect($uploads)->toBe(7)->and($guarded)->toBe($uploads);
+    // Eight images (the article hero, inline blocks, the report cover, three
+    // site images, two entity portraits) and one document (the report file).
+    expect($uploads)->toBe(9)
+        ->and($images)->toBe(8)
+        ->and($documents)->toBe(1)
+        ->and($images + $documents)->toBe($uploads);
 });
