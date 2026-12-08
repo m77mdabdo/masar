@@ -242,6 +242,7 @@ class Article extends Model implements HasMedia
         // attachment.
         $this->addMediaCollection('report_file')
             ->singleFile()
+            ->useDisk((string) config('masar.media.document_disk'))
             ->acceptsMimeTypes(config('masar.media.accepted_document'));
     }
 

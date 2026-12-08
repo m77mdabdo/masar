@@ -48,7 +48,11 @@ class ArticleController
         // the page does not depend on it.
         $views->record($article, $request);
 
-        return view('pages.article', [
+        // A report is a document, and reads as one: its own page shape, led by
+        // the cover and the download rather than by a hero photograph. Same
+        // URL, same payload — only the template differs, because everything
+        // else about a report is an article.
+        return view($article->isReport() ? 'pages.report' : 'pages.article', [
             'article' => $article,
             'related' => $related($article),
             ...$this->rail($locale, $article),

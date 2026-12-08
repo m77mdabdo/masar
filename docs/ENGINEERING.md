@@ -322,6 +322,14 @@ entity  (company | person | country | industry | market | topic)
 This is why `/ar/companies/aramco` can aggregate every piece of content that references
 Aramco across all content types with one query, instead of bespoke logic per type.
 
+### Reports (2026-12-08)
+A report is a document we publish, and it is an **article row of `content_type = report`** carrying three columns of its own — `report_pages`, `report_period`, `report_downloads` — plus two media collections, `report_cover` and `report_file`.
+
+- **Why not a `report_details` table.** Translation decides it: every edition is its own article row, so `report_period` is per-edition for free. A detail table would have needed its own translation story for three columns used by one content type.
+- **Why not its own URL.** A report keeps `/{locale}/{category}/{slug}` and is rendered there by `pages/report.blade.php`. Moving eight published reports to `/reports/{slug}` would have meant two URLs for one document, redirects for the old ones, and a canonical to keep in step with them — for a path segment no reader reads. `/{locale}/reports` is the index; `/{locale}/reports/{slug}/download` is the file.
+- **Why the file is on a private disk.** `documents`, not `media`: the only route to the bytes is `ReportController::download()`, which serves the file as an attachment with `nosniff` and `default-src 'none'; sandbox`. On the public media disk it would also sit at a URL a browser would render. **`App\Rules\SafeDocument` is not sanitisation** — a PDF is not re-encoded the way an image is, so the rule checks the magic bytes, the end marker, the size, and refuses a file carrying `/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile` or `/OpenAction`. Compression can hide those from a byte scan, which is exactly why the serving side is what protects a reader. Its docblock says so in as many words, because the name would otherwise imply a guarantee it does not give.
+- **The gate asks for both the file and the cover.** A report page leads with the cover and offers the download; publishing one without them promises a reader something that is not there.
+
 ### Translation strategy (mixed, deliberately)
 - **Editorial content** (articles, reports, videos): one row per locale, linked by `translation_group_id`.
   Reason: an English version of an Arabic story is rarely a literal translation — different headline,
