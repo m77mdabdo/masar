@@ -72,6 +72,10 @@ return [
         'unknown_locale' => 'Unknown language: :locale',
     ],
     'upload' => [
+        'document_too_large' => 'The file is larger than :kb KB.',
+        'not_a_pdf' => 'This file is not a valid PDF.',
+        'pdf_active_content' => 'The file carries executable content (JavaScript or an embedded file). Export it again as a read-only report.',
+        'pdf_truncated' => 'The file is incomplete — the upload looks cut short. Upload it again.',
         'dimensions' => 'The image must be no larger than :max pixels on either side.',
         'not_an_image' => 'This file is not a valid JPEG, PNG or WebP image.',
         'too_large' => 'The file is larger than :kb KB.',

@@ -62,23 +62,41 @@ it('shows an empty checklist when the article is publishable', function (): void
         ->instance()->gateFailures())->toBe([]);
 });
 
-it('points every gate rule at a tab except fact check', function (): void {
-    $rules = ['summary', 'source', 'hero_image', 'hero_alt', 'why_it_matters', 'sponsor_name', 'fact_check'];
+it('points every gate rule at a tab, except the two that are workflow stages', function (): void {
+    /*
+     * The rules are read off the gate itself rather than listed here. The list
+     * was hand-written and had drifted: `translation` was not on it and was
+     * not mapped either, so a translation failure rendered the same empty row
+     * as a rule nobody had thought about. A hand-written list cannot fail on
+     * the rule somebody adds next.
+     */
+    preg_match_all(
+        "/'rule' => '([a-z_]+)'/",
+        (string) file_get_contents(app_path('Actions/Articles/EvaluatePublishGate.php')),
+        $matches,
+    );
+    $rules = array_values(array_unique($matches[1]));
+
+    // Stages, not fields: the message says to move the article through
+    // fact-checking or to have its translation reviewed, and there is nothing
+    // on this page to jump to.
+    $stages = ['fact_check', 'translation_review'];
+
+    expect($rules)->toContain('summary', 'source', 'hero_image', 'report_file', ...$stages);
 
     $decorated = GateTabMap::decorate(
         array_map(fn (string $r): array => ['rule' => $r, 'message' => 'x'], $rules),
     );
 
     foreach ($decorated as $index => $row) {
-        if ($rules[$index] === 'fact_check') {
-            // A workflow stage, not a field: there is nothing on the page to jump to.
-            expect($row['tab_label'])->toBe('');
+        if (in_array($rules[$index], $stages, true)) {
+            expect($row['tab_label'])->toBe('')->and($row['tab'])->toBe('');
 
             continue;
         }
 
-        expect($row['tab'])->not->toBeEmpty()
-            ->and($row['tab_label'])->not->toBeEmpty();
+        expect($row['tab'])->not->toBeEmpty("{$rules[$index]} points at no tab")
+            ->and($row['tab_label'])->not->toBeEmpty("{$rules[$index]} has no tab label");
     }
 });
 

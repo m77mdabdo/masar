@@ -22,14 +22,20 @@ class GateTabMap
         'sponsor_name' => ['tab' => 'story', 'label' => 'افتح تبويب القصة'],
         'why_it_matters' => ['tab' => 'differentiation', 'label' => 'افتح تبويب التمايز'],
         'source' => ['tab' => 'sources', 'label' => 'افتح تبويب المصادر'],
+        'report_file' => ['tab' => 'report', 'label' => 'افتح تبويب التقرير'],
+        'report_cover' => ['tab' => 'report', 'label' => 'افتح تبويب التقرير'],
     ];
 
     /**
-     * `fact_check` has no tab: it is a workflow stage, not a field. The message
-     * says to move the article through fact-checking, and there is nothing on
-     * this page to jump to.
+     * Workflow stages, not fields: the message says to move the article
+     * through fact-checking, or to have its translation reviewed, and there is
+     * nothing on this page to jump to.
+     *
+     * `translation_review` was missing here, so a translation gate failure rendered a
+     * row with an empty tab and an empty label — the same shape as a rule
+     * nobody had mapped yet.
      */
-    private const NO_TAB = ['fact_check'];
+    private const NO_TAB = ['fact_check', 'translation_review'];
 
     /**
      * @param  array<int, array{rule: string, message: string}>  $failures

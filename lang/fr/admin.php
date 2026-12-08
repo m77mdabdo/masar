@@ -72,6 +72,10 @@ return [
         'unknown_locale' => 'Langue inconnue : :locale',
     ],
     'upload' => [
+        'document_too_large' => 'Le fichier dépasse :kb Ko.',
+        'not_a_pdf' => 'Ce fichier n’est pas un PDF valide.',
+        'pdf_active_content' => 'Le fichier contient du contenu exécutable (JavaScript ou un fichier incorporé). Exportez-le de nouveau en lecture seule.',
+        'pdf_truncated' => 'Le fichier est incomplet — l’envoi semble avoir été interrompu. Envoyez-le à nouveau.',
         'dimensions' => 'L’image ne doit pas dépasser :max pixels de côté.',
         'not_an_image' => 'Ce fichier n’est pas une image JPEG, PNG ou WebP valide.',
         'too_large' => 'Le fichier dépasse :kb Ko.',
