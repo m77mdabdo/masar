@@ -37,9 +37,7 @@ return [
         'week_opportunity' => 'सप्ताह का अवसर',
     ],
     'issue' => [
-        'all' => 'सभी अंक',
         'read' => 'अंक पढ़ें',
-        'special' => 'विशेष डिजिटल अंक',
         'watch_intro' => 'परिचय देखें',
     ],
     'markets' => [

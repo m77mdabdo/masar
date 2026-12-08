@@ -37,9 +37,7 @@ return [
         'week_opportunity' => '本周机遇',
     ],
     'issue' => [
-        'all' => '全部期刊',
         'read' => '阅读本期',
-        'special' => '数字特刊',
         'watch_intro' => '观看导读',
     ],
     'markets' => [

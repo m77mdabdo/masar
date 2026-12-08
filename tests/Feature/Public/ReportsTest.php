@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ArticleStatus;
 use App\Enums\ContentType;
 use App\Models\Article;
+use App\Rules\SafeDocument;
 use App\Support\EntityUrl;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -142,7 +143,7 @@ it('asks nothing extra of a story that is not a report', function (): void {
 });
 
 it('refuses an upload that is not a PDF, is truncated, or carries active content', function (): void {
-    $rule = new App\Rules\SafeDocument;
+    $rule = new SafeDocument;
     $fails = function (string $bytes, string $name) use ($rule): bool {
         $path = tempnam(sys_get_temp_dir(), 'doc');
         file_put_contents($path, $bytes);

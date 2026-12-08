@@ -4,40 +4,61 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Models\Topic;
-use App\Queries\PublishedArticlesQuery;
+use App\Models\Issue;
+use App\Queries\IssueStoriesQuery;
 use Illuminate\Contracts\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * An "issue" is a featured topic — the magazine framing of records we already
- * have, so a themed package needs no second content type and no second editor
- * workflow.
+ * Issues: the index, and one issue.
+ *
+ * An issue used to be a featured topic — the newest article as a cover, the
+ * rest grouped by category and called chapters. It read correctly and nothing
+ * about it was an issue: no number, no date, no cover of its own, no editor's
+ * letter, and no order but "newest first". It is a record now.
+ *
+ * Featured topics have not lost their page. They keep `/topics/{slug}`, which
+ * is where they always belonged.
  */
 class IssueController
 {
-    public function __invoke(string $locale, string $slug): View
+    public function index(string $locale): View
     {
-        $issue = Topic::query()
+        return view('pages.issues', [
+            'issues' => Issue::query()
+                ->live()
+                ->with(['translations', 'media'])
+                ->orderByDesc('number')
+                ->paginate(12),
+        ]);
+    }
+
+    public function show(string $locale, string $slug, IssueStoriesQuery $stories): View
+    {
+        $issue = Issue::query()
+            ->live()
             ->where('slug', $slug)
-            ->where('is_featured', true)
-            ->with('translations')
+            ->with(['translations', 'media'])
             ->first();
 
         if ($issue === null) {
             throw new NotFoundHttpException;
         }
 
-        $articles = PublishedArticlesQuery::make()
-            ->forLocale($locale)->withTopic($issue)->latest()->limit(24)->get();
+        $articles = $stories($issue, $locale);
 
         return view('pages.issue', [
             'issue' => $issue,
-            'cover' => $articles->first(),
-            'articles' => $articles->skip(1)->values(),
-            // Chapters are the categories represented in the issue: the natural
-            // division of a themed package without inventing a chapter entity.
-            'chapters' => $articles->groupBy(fn ($article) => $article->category?->name ?? '—'),
+            // The cover story is the editor's choice, not the newest piece.
+            // Without one the issue still renders: the cover image carries the
+            // page and the stories start at the first chapter.
+            'cover' => $articles->firstWhere('issue_is_cover', true),
+            'chapters' => $articles
+                ->reject(fn ($article): bool => (bool) $article->issue_is_cover)
+                // Chapters in the order their first story appears, which is the
+                // editor's order — not alphabetical, and not the order the
+                // groupBy happens to produce from a re-sorted collection.
+                ->groupBy(fn ($article): string => (string) ($article->issue_chapter ?? '')),
         ]);
     }
 }

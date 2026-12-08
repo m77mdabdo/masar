@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Models\Topic;
+use App\Models\Issue;
 use App\Queries\PublishedArticlesQuery;
 use Illuminate\Contracts\View\View;
 
 /**
  * The newsletter surface.
  *
- * There is no newsletter-issue content type yet, so the "archive" is built from
- * featured topics — the same records an issue page renders. When issues become
- * real records this reads from them instead; nothing else changes.
+ * The archive below the form lists the magazine's issues, and says so. It used
+ * to list featured topics under a heading the English edition translated as
+ * "Past issues" — a claim no edition could keep, because the weekly newsletter
+ * has never sent one. The Arabic had been reworded to «ملفات سابقة» in an
+ * earlier sweep and the other five editions had not, which is how a claim
+ * survives a correction: in the translations.
  */
 class NewsletterController
 {
@@ -22,11 +25,11 @@ class NewsletterController
         return view('pages.newsletter', [
             'recent' => PublishedArticlesQuery::make()
                 ->forLocale($locale)->latest()->limit(4)->get(),
-            'issues' => Topic::query()
-                ->where('is_featured', true)
-                ->where('articles_count', '>', 0)
-                ->with('translations')
-                ->orderByDesc('articles_count')
+            'issues' => Issue::query()
+                ->live()
+                ->with(['translations', 'media'])
+                ->withCount('stories')
+                ->orderByDesc('number')
                 ->take(6)
                 ->get(),
         ]);

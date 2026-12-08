@@ -70,13 +70,18 @@
 
             @if ($issues->isNotEmpty())
                 <section class="mt-12">
-                    <x-ui.section-rule :title="__('pages.newsletter.past')" />
+                    <x-ui.section-rule
+                        :title="__('pages.issues.title')"
+                        :href="route('web.issues.index', $locale)"
+                        :more="__('pages.issues.all')"
+                    />
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach ($issues as $issue)
                             <a href="{{ route('web.issue.show', [$locale, $issue->slug]) }}"
                                class="rounded-xl border border-line bg-white p-4 transition hover:border-g-600">
-                                <div class="font-display text-base font-medium text-g-950">{{ $issue->name }}</div>
-                                <div class="nums-tabular mt-1 text-xs text-ink-3">{{ trans_choice('site.count.stories', $issue->articles_count) }}</div>
+                                <div class="nums-tabular text-xs text-gold-ink">{{ __('pages.issues.number', ['number' => $issue->number]) }}</div>
+                                <div class="mt-1 font-display text-base font-medium text-g-950">{{ $issue->translate('name') }}</div>
+                                <div class="nums-tabular mt-1 text-xs text-ink-3">{{ trans_choice('site.count.stories', $issue->stories_count) }}</div>
                             </a>
                         @endforeach
                     </div>

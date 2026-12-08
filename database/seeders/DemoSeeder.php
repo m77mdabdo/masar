@@ -28,6 +28,10 @@ class DemoSeeder extends Seeder
             // before it can promise that no hero repeats inside one section.
             ImageLibrarySeeder::class,
             VideoLibrarySeeder::class,
+
+            // After the images: the issue's cover is a real file from the
+            // catalogue, not a placeholder.
+            IssueSeeder::class,
             MarketFiguresSeeder::class,
             IntelligenceSeeder::class,
         ]));
