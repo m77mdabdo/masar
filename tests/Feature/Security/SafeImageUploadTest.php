@@ -95,10 +95,11 @@ it('guards every upload field in the admin', function (): void {
         $documents += preg_match_all('/new\s+(?:\\\\?App\\\\Rules\\\\)?SafeDocument\b/', $src);
     }
 
-    // Eight images (the article hero, inline blocks, the report cover, three
-    // site images, two entity portraits) and one document (the report file).
-    expect($uploads)->toBe(9)
-        ->and($images)->toBe(8)
+    // Nine images (the article hero, inline blocks, the report cover, the issue
+    // cover, three site images, two entity portraits) and one document (the
+    // report file).
+    expect($uploads)->toBe(10)
+        ->and($images)->toBe(9)
         ->and($documents)->toBe(1)
         ->and($images + $documents)->toBe($uploads);
 });

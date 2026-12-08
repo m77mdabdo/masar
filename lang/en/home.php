@@ -37,9 +37,7 @@ return [
         'week_opportunity' => 'Opportunity of the week',
     ],
     'issue' => [
-        'all' => 'All issues',
         'read' => 'Read the issue',
-        'special' => 'Special digital issue',
         'watch_intro' => 'Watch the introduction',
     ],
     'markets' => [

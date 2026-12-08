@@ -12,6 +12,7 @@ use App\Models\Country;
 use App\Models\HomepageLayout;
 use App\Models\HomepageSection;
 use App\Models\Industry;
+use App\Models\Issue;
 use App\Models\Market;
 use App\Models\MenuItem;
 use App\Models\Opportunity;
@@ -22,6 +23,7 @@ use App\Models\Subscriber;
 use App\Models\Topic;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
+use App\Policies\IssuePolicy;
 use App\Policies\MenuItemPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SettingPolicy;
@@ -146,6 +148,7 @@ class AppServiceProvider extends ServiceProvider
             'role' => Role::class,
             'permission' => Permission::class,
             'correction' => Correction::class,
+            'issue' => Issue::class,
 
             // Spatie's activity log (causer) and permission tables store User
             // morphs, so it must be mapped or enforceMorphMap() will reject them.
@@ -286,6 +289,7 @@ class AppServiceProvider extends ServiceProvider
          */
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(Issue::class, IssuePolicy::class);
 
         // The structured half of the content graph. One rule, one class.
         foreach ([

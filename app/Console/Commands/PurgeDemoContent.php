@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Models\Article;
 use App\Models\Company;
 use App\Models\IntelligenceItem;
+use App\Models\Issue;
 use App\Models\Media;
 use App\Models\Opportunity;
 use App\Models\Person;
@@ -57,6 +58,10 @@ class PurgeDemoContent extends Command
      * @var array<int, class-string>
      */
     private const FLAGGED = [
+        // Before the articles, though nothing links them by foreign key: an
+        // issue's stories are joined by translation_group_id, so a surviving
+        // issue would point at groups whose rows have gone.
+        Issue::class,
         IntelligenceItem::class,
         SourceItem::class,
         Source::class,

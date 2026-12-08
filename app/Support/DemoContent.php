@@ -6,6 +6,7 @@ namespace App\Support;
 
 use App\Models\Article;
 use App\Models\Company;
+use App\Models\Issue;
 use App\Models\Media;
 use App\Models\Opportunity;
 use App\Models\Person;
@@ -88,6 +89,9 @@ final class DemoContent
      */
     public static function graphModels(): array
     {
-        return [Article::class, Opportunity::class, Company::class, Person::class, Topic::class];
+        // Issue owns media (its cover) and sits on neither end of a mention;
+        // the mention update below is a no-op for it, and the media flagging is
+        // why it is here. Without it a purge leaves the cover behind.
+        return [Article::class, Opportunity::class, Company::class, Person::class, Topic::class, Issue::class];
     }
 }

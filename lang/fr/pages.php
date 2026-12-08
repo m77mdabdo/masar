@@ -100,6 +100,18 @@ return [
         'stories' => 'Articles',
         'writers' => 'Auteurs',
     ],
+    'issues' => [
+        'all' => 'Tous les numéros',
+        'cover_story' => 'Article de couverture',
+        'description' => 'Les numéros de MASAR — chacun une sélection éditée, avec une couverture et une lettre de la rédaction.',
+        'editor_note' => 'Le mot de la rédaction',
+        'empty' => 'Aucun numéro publié pour l’instant.',
+        'lede' => 'Chaque numéro est une sélection : des articles réunis parce qu’ils se lisent ensemble, dans notre ordre et non celui du calendrier.',
+        'number' => 'Numéro :number',
+        'other_chapter' => 'Dans ce numéro',
+        'published' => 'Paru le',
+        'title' => 'Numéros',
+    ],
     'legal' => [
         'contact_link' => 'page de contact',
         'cookies' => [
@@ -180,7 +192,6 @@ return [
         'frequency' => 'La lettre hebdomadaire n’a pas encore commencé. Chaque numéro comportera un lien de désabonnement.',
         'last_check' => 'Une dernière confirmation avant d’arrêter les envois à :email.',
         'lede' => 'Un résumé hebdomadaire de ce qui a réellement changé sur le marché saoudien, et pourquoi c’est important pour qui doit décider.',
-        'past' => 'Numéros précédents',
         'recent' => 'Nos publications récentes',
         'registered' => 'Adresse enregistrée :',
         'title' => 'La lettre d’information',

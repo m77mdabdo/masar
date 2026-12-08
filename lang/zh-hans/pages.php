@@ -100,6 +100,18 @@ return [
         'stories' => '文章',
         'writers' => '作者',
     ],
+    'issues' => [
+        'all' => '全部期号',
+        'cover_story' => '封面报道',
+        'description' => 'MASAR 各期——每期都是经过编辑的报道选集，配封面与编者的话。',
+        'editor_note' => '编者的话',
+        'empty' => '暂无已发布的期号。',
+        'lede' => '每一期都是一次选择：把该放在一起读的报道放在一起，按我们的顺序，而不是日期的顺序。',
+        'number' => '第 :number 期',
+        'other_chapter' => '本期内容',
+        'published' => '发布日期',
+        'title' => '各期',
+    ],
     'legal' => [
         'contact_link' => '联系页面',
         'cookies' => [
@@ -180,7 +192,6 @@ return [
         'frequency' => '每周通讯尚未开始发送。每期都会附有退订链接。',
         'last_check' => '在停止向 :email 发送邮件前，请最后确认一次。',
         'lede' => '每周总结沙特市场的真实变化，以及它对决策者的意义。',
-        'past' => '往期',
         'recent' => '近期发布',
         'registered' => '登记邮箱：',
         'title' => '电子通讯',

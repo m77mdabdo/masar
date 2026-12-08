@@ -108,7 +108,8 @@ Route::middleware('locale')
         Route::get('/companies/{slug}', Web\CompanyController::class)->name('company.show');
         Route::get('/people/{slug}', Web\PersonController::class)->name('person.show');
         Route::get('/authors/{author}', Web\AuthorController::class)->name('author.show');
-        Route::get('/issues/{slug}', Web\IssueController::class)->name('issue.show');
+        Route::get('/issues', [Web\IssueController::class, 'index'])->name('issues.index');
+        Route::get('/issues/{slug}', [Web\IssueController::class, 'show'])->name('issue.show');
 
         // Catch-all last: a two-segment path is a category, three is an article.
         Route::get('/{category}', Web\CategoryController::class)->name('category.show');

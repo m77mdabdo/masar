@@ -100,6 +100,18 @@ return [
         'stories' => 'Stories',
         'writers' => 'Writers',
     ],
+    'issues' => [
+        'all' => 'All issues',
+        'cover_story' => 'Cover story',
+        'description' => 'MASAR issues — each one an edited selection of stories, with a cover and an editor’s letter.',
+        'editor_note' => 'From the editor',
+        'empty' => 'No issues published yet.',
+        'lede' => 'Each issue is a selection: stories put together because they read together, in our order rather than the calendar’s.',
+        'number' => 'Issue :number',
+        'other_chapter' => 'In this issue',
+        'published' => 'Published',
+        'title' => 'Issues',
+    ],
     'legal' => [
         'contact_link' => 'contact page',
         'cookies' => [
@@ -180,7 +192,6 @@ return [
         'frequency' => 'The weekly newsletter has not started yet. Every issue will carry a link to unsubscribe.',
         'last_check' => 'One last check before we stop emailing :email.',
         'lede' => 'A weekly summary of what actually changed in the Saudi market, and why it matters to anyone making a decision.',
-        'past' => 'Past issues',
         'recent' => 'What we published recently',
         'registered' => 'Registered address:',
         'title' => 'The newsletter',

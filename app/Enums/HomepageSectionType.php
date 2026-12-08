@@ -44,10 +44,15 @@ enum HomepageSectionType: string
      * figures. Leaving them as article-backed cost eleven articles a page that
      * were resolved, deduplicated against, and then never rendered — which is
      * eleven articles of supply the later rails needed.
+     *
+     * Issue joined them when issues became records: the band reads the newest
+     * published issue and the stories its editor put in it, so a package of
+     * articles resolved here would be a second, contradictory answer to what
+     * the current issue is.
      */
     public function isStatic(): bool
     {
-        return in_array($this, [self::Newsletter, self::Tiles, self::Data], true);
+        return in_array($this, [self::Newsletter, self::Tiles, self::Data, self::Issue], true);
     }
 
     /**

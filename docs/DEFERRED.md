@@ -64,11 +64,37 @@ Three decisions, each recorded in docs/ENGINEERING.md §4:
 deployment needs a private bucket (or a second R2 disk) and `MEDIA_DOCUMENT_DISK`
 pointed at it. Nothing else about the feature changes.
 
-## Issues
+## Issues — built 2026-12-08
 
-The issue page renders from featured topics rather than an issue record. It
-fills and it reads correctly, but an "issue" is not a first-class thing in the
-schema. Same reasoning as reports.
+**Was:** `/issues/{slug}` resolved a featured `Topic`, took the newest article
+as the cover and grouped the rest by category as "chapters". It filled and it
+read correctly, and nothing on it could be decided: no number, no date, no cover
+of its own, no editor's letter, and an order that was whatever "newest first"
+produced.
+
+**Now:** `issues`, `issue_translations` and `issue_story`. An issue has a
+number, a slug, a date, a cover, an editor's letter in six editions, and an
+ordered set of stories grouped into chapters an editor names. `/issues` lists
+them; the front-page band and the newsletter archive read the newest live one,
+and render nothing when there is none.
+
+Three decisions:
+
+- **The pivot stores `translation_group_id`, not `article_id`.** Articles are
+  one row per locale, so a pivot on the row would have to list all six and an
+  issue built in Arabic would be empty in English. The group is the story; each
+  edition renders its own row, and a story with no row in this edition is
+  absent — the fallback policy everywhere else on the site.
+- **An issue is structured data, not editorial content** (docs/ENGINEERING.md
+  §4): issue 3 is issue 3 in every edition and only its words change, so it
+  keeps one row and many translation rows.
+- **Composing an issue is gated on `homepage.manage`, not
+  `article.update.any`.** It is the same act as composing the front page. An SEO
+  specialist may edit every word of a story and has no business deciding what
+  the magazine leads with.
+
+Featured topics kept their page at `/topics/{slug}`, where they always
+belonged.
 
 ## English content
 

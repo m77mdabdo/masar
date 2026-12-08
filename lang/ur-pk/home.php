@@ -37,9 +37,7 @@ return [
         'week_opportunity' => 'ہفتے کا موقع',
     ],
     'issue' => [
-        'all' => 'تمام شمارے',
         'read' => 'شمارہ پڑھیں',
-        'special' => 'خصوصی ڈیجیٹل شمارہ',
         'watch_intro' => 'تعارف دیکھیں',
     ],
     'markets' => [

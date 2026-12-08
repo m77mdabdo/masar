@@ -1,24 +1,43 @@
-@props(['section', 'stats' => []])
+@props(['section', 'issue' => null, 'cover' => null, 'stats' => []])
 {{-- contrast-safe: mint appears only on the cover, which paints g-950 under its
-     own scrim. Mint is 2.07:1 on cream and 7.63:1 on g-950. --}}
+     own scrim. Mint is 2.07:1 on cream and 7.63:1 on g-950.
+
+     The band renders a real issue or it renders nothing. It used to render
+     whatever the section resolved — a package of articles — under the words
+     «عدد خاص», which named a thing the site did not have. The issue's own
+     cover image carries the mock-up; the cover story is the editor's, not the
+     newest piece.  --}}
 @php
-    $items = $section['items'];
-    $cover = $items->first();
+    $locale = app()->getLocale();
+    $coverImage = $issue?->cover();
 @endphp
 
+@if ($issue)
 <section class="mb-0" aria-labelledby="issue-heading">
-    <x-ui.section-rule :title="$section['title']" id="issue-heading" :more="__('home.issue.all')" :href="route('web.home', app()->getLocale())" />
+    <x-ui.section-rule
+        :title="$section['title']"
+        id="issue-heading"
+        :more="__('pages.issues.all')"
+        :href="route('web.issues.index', $locale)"
+    />
 
     {{-- White and bordered. The issue is a product, not a dark band — it sits
          on the page the way a magazine sits on a table. --}}
     <div class="grid items-center gap-8 rounded-xl border border-line bg-white p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-            <span class="font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-3">{{ __('home.issue.special') }}</span>
+            <span class="nums-tabular font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-ink-3">
+                {{ __('pages.issues.number', ['number' => $issue->number]) }}
+            </span>
+
+            <h3 class="mt-3 font-display text-[1.35rem] font-semibold leading-tight text-g-950">
+                <a href="{{ route('web.issue.show', [$locale, $issue->slug]) }}" class="transition hover:text-g-700">{{ $issue->translate('name') }}</a>
+            </h3>
 
             @if ($cover)
-                <h3 class="mt-3 font-display text-[2rem] font-semibold leading-[1.06] text-g-950 sm:text-[2.6rem]">
+                <p class="mt-5 text-[0.65rem] uppercase tracking-[0.14em] text-ink-3">{{ __('pages.issues.cover_story') }}</p>
+                <h4 class="mt-2 font-display text-[1.75rem] font-semibold leading-[1.08] text-g-950 sm:text-[2.2rem]">
                     <a href="{{ app(App\Support\EntityUrl::class)->for($cover) }}" class="transition hover:text-g-700">{{ $cover->title }}</a>
-                </h3>
+                </h4>
                 @if ($cover->subtitle)
                     <p class="mt-3 max-w-[42ch] text-[0.85rem] leading-relaxed text-ink-3">{{ $cover->subtitle }}</p>
                 @endif
@@ -59,7 +78,7 @@
             <div class="issue-cover relative w-[13.5rem] shrink-0">
                 <div class="relative isolate overflow-hidden rounded-sm bg-g-950">
                     <x-ui.responsive-image
-                        :media="$cover?->heroMedia"
+                        :media="$coverImage ?? $cover?->heroMedia"
                         alt=""
                         ratio="cover"
                         :fill="true"
@@ -81,3 +100,4 @@
         </div>
     </div>
 </section>
+@endif
