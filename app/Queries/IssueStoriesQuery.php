@@ -26,7 +26,7 @@ final class IssueStoriesQuery
 {
     /**
      * @return Collection<int, Article> each carrying `issue_chapter` and
-     *                                 `issue_is_cover`
+     *                                  `issue_is_cover`
      */
     public function __invoke(Issue $issue, string $locale): Collection
     {

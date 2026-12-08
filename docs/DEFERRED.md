@@ -164,7 +164,7 @@ clears it. The one-off formatting commit it produced changes nothing but
 whitespace, import order and fully-qualified names, and is kept separate from
 every change around it.
 
-## Article revision history — written, not readable
+## Article revision history — readable since 2026-12-08
 
 `CreateArticleRevision` has run before every article save since the CMS was
 built, and the snapshot it stores is sound: title, subtitle, summary, the four
@@ -180,12 +180,27 @@ Kept rather than removed, because the snapshot is the only record of what a
 story said before an edit, and it costs one row per real change — a dirty check
 was added at the same time, so a no-op save no longer writes a full copy.
 
-To finish it: a read-only relation manager on the article Edit page listing
-revisions by date and author, a diff view against the current record, and a
-restore action authorised by `ArticlePolicy::update` that writes its own
-revision first. The restore is the part that needs care — restoring the body
-without the blocks, or past a status change, would be a worse outcome than the
-bad edit.
+**Built, as specified.** `RevisionsRelationManager` on the article's Edit page
+lists every snapshot by date, author and note, and says of each whether it
+differs from the article as it stands. `compare` renders the diff field by
+field, changed fields first, through `App\Support\RevisionDiff` — blocks and
+sources as readable lines rather than JSON. `restoreRevision` is authorised by
+`ArticlePolicy::update`, which also means a writer cannot restore a story past
+editorial review.
+
+The care the restore needed, resolved rather than deferred:
+
+- **It snapshots the state it replaces first**, with a note naming the revision
+  being restored. A wrong restore has a way back.
+- **It never writes `status` or `published_at`.** `status` is written only by
+  `TransitionArticleStatus`; the snapshot never held it, and the restore does
+  not either. The worse-outcome case — a restore carrying a published story
+  backwards through the pipeline — cannot happen rather than being avoided by
+  care.
+- **Blocks and sources are replaced wholesale, not merged.** A merge would have
+  to know which of two orderings an editor meant, and it does not.
+- **The publish gate is re-evaluated afterwards**, because the summary and the
+  sources are gate rules and a restore can change the answer.
 
 ## Meilisearch
 
