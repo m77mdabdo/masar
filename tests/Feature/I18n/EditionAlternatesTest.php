@@ -70,8 +70,19 @@ it('keeps the search and its filters when the reader changes edition', function 
 
     // Symfony normalises the order of the parameters; their values travel intact.
     $fr = e(route('web.search', 'fr').'?page=2&q=aramco');
-    expect($html)->toContain('hreflang="fr" href="'.$fr.'"')
-        ->toContain('href="'.$fr.'" hreflang="fr" lang="fr" dir="ltr"');
+
+    // The switcher is the reader's: it carries the search and the page they
+    // are on into the other edition.
+    expect($html)->toContain('href="'.$fr.'" hreflang="fr" lang="fr" dir="ltr"');
+
+    // <link rel="alternate"> is the crawler's, and it has to name the same URL
+    // the French page would give as its own canonical — which is
+    // url()->current(), without the query. A cluster whose members disagree
+    // with their own canonicals is discarded whole, so one set of alternates
+    // answers both consumers and each gets the form its job requires.
+    expect($html)->toContain('rel="alternate" hreflang="fr" href="'.e(route('web.search', 'fr')).'"')
+        ->not->toContain('rel="alternate" hreflang="fr" href="'.$fr.'"')
+        ->toContain('<link rel="canonical" href="'.e(url('/en/search')).'">');
 });
 
 it('switches to the same story in another edition, or says it will land on the front page', function (): void {

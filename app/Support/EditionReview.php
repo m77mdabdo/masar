@@ -77,8 +77,8 @@ final class EditionReview
     }
 
     /**
-     * For a request that changes the answer it already read — approving a
-     * review and then rendering the page it governs.
+     * Called by the two models the answer is built from, on save and delete,
+     * so no caller has to remember that its write invalidated this.
      */
     public function forget(): void
     {

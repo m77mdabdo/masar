@@ -10,6 +10,7 @@ use App\Enums\ContentType;
 use App\Exceptions\DisclosureCannotBeWithdrawn;
 use App\Exceptions\IllustrativeMediaRejected;
 use App\Models\Concerns\IsDemoContent;
+use App\Support\EditionReview;
 use App\Support\MediaConversions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -134,7 +135,7 @@ class Article extends Model implements HasMedia
             }
         });
 
-        // Disclosure is one-way. A reader who saw «محتوى مدعوم» on this article
+        // Disclosure is one-way. A reader who saw «محتوى مدفوع» on this article
         // cannot be shown a later version without it, and the advertise page
         // says so in as many words — so the sentence is enforced here rather
         // than left as an intention. Guarded on the model because is_sponsored
@@ -155,6 +156,13 @@ class Article extends Model implements HasMedia
                 throw DisclosureCannotBeWithdrawn::forArticle();
             }
         });
+
+        // The other input to "has a native speaker read this edition?": a
+        // published machine-assisted story means the answer is no, whatever
+        // the interface register says. Publishing or retiring one changes it,
+        // so the memo of that answer goes with the write.
+        static::saved(fn () => app(EditionReview::class)->forget());
+        static::deleted(fn () => app(EditionReview::class)->forget());
     }
 
     // ------------------------------------------------------------------
