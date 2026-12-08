@@ -675,6 +675,8 @@ A task is not complete until all of these are true:
 - [ ] Factories exist and produce realistic Arabic content (not `lorem ipsum`)
 - [ ] Feature tests cover the happy path and the main failure path
 - [ ] `php artisan test` passes
+- [ ] `vendor/bin/pint --test` reports nothing, across the whole tree (CI runs Pint in fix mode and hands back the patch)
+- [ ] `vendor/bin/phpstan analyse` passes at the level in `phpstan.neon` — level 1 since 2026-12-08, with what blocks level 2 measured and recorded there
 - [ ] No N+1 queries in any view you touched (check with Debugbar or `DB::listen`)
 - [ ] No secrets, no hardcoded credentials
 - [ ] RTL verified if UI was touched

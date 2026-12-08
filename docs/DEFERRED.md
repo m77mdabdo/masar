@@ -153,6 +153,38 @@ let a later reader assume the inbox watches the regulators.
 Owner is approaching SPA and Tadawul directly about access rather than scraping
 around them.
 
+## Larastan above level 1 — the annotation pass (2026-12-08)
+
+Larastan runs in CI at **level 1, clean**, and that is the gate. Level 0 found
+one real defect on its first run on this codebase: the media smoke check read
+`env('R2_ACCESS_KEY_ID')` and the three beside it, which returns null once
+config is cached — so the one check whose job is to say whether the object
+store is configured would have reported it missing on a correctly configured
+server. Fixed to read the config keys the disk itself reads.
+
+**Level 2 is 118 errors and not one of them is a defect.** Measured, grouped by
+what the analyser actually said:
+
+| count | identifier | what it is |
+|---|---|---|
+| 64 | `property.notFound` | `$revision->snapshot`, `$block->data` — a relation returns `Model`, and `Model` has no such property |
+| 32 | `method.nonObject` | "Cannot call `isPublishable()` on string" — an enum cast is invisible to the analyser, which sees the column type |
+| 16 | `method.notFound` | `withTrashed()`, `orderByLiveImportance()` — scopes and trait methods on a generic `Builder` |
+| 5 | `property.nonObject` | `$status->value`, for the same reason |
+
+Levels beyond: 157 at level 3, 288 at 4, 332 at 5, 576 at 6 — the same four
+shapes, multiplying.
+
+**What reaching level 2 needs:** a `@property` block on every model, derived
+from that model's own `casts()` and its migration, plus `@return` generics on
+the custom scopes. Mechanical and verifiable — each line is a statement the
+schema already makes — and about 25 models of churn, which is why it is its
+own pass rather than mixed into a change that does something else.
+
+**What it must not become:** level 8 reached by asserting types nobody checked.
+An annotation is a statement about the code, and a wrong one is worse than no
+analysis at all.
+
 ## Pint has never been run across the repository — resolved 2026-12-08
 
 The engineering rules list "Pint reports 0 issues" as part of the definition of
