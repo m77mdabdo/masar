@@ -47,6 +47,16 @@ until it changes.
 
 ---
 
+## Static analysis
+
+Larastan runs in CI at **level 1, clean**, since 2026-12-08. Level 0 found one
+real defect; level 2 is 118 errors and none of them is a defect — they are the
+model-annotation gap, measured and grouped in `phpstan.neon` and
+`docs/DEFERRED.md`. The way up is a `@property` pass over about 25 models,
+derived from each model's own casts and migration.
+
+---
+
 ## Order
 
 Corrections first, because the page was making a claim. Then reports and issues,
