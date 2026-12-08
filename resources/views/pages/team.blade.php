@@ -28,14 +28,14 @@
                 <section class="mb-12">
                     <x-ui.section-rule :title="__('pages.team.team')" />
                     <div class="grid gap-4 sm:grid-cols-2">
+                        {{-- The component, not a second copy of it. This page
+                             hand-rolled the card and read `role`, which is not a
+                             column on person_translations — the column is
+                             `title` — so nobody's title has ever rendered here.
+                             Found by the orphan sweep: the component that had
+                             it right was the one nothing used. --}}
                         @foreach ($people as $person)
-                            <a href="{{ route('web.person.show', [$locale, $person->slug]) }}"
-                               class="rounded-xl border border-line bg-white p-4 transition hover:border-g-600">
-                                <div class="font-display text-base font-medium text-g-950">{{ $person->displayName() }}</div>
-                                @if ($person->translate('role'))
-                                    <div class="mt-1 text-xs text-ink-3">{{ $person->translate('role') }}</div>
-                                @endif
-                            </a>
+                            <x-entity.person-card :person="$person" />
                         @endforeach
                     </div>
                 </section>
