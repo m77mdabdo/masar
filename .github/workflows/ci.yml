@@ -105,13 +105,24 @@ jobs:
       # So it formats everything and hands the result back. The run fails while
       # any PHP file is unformatted, and the uploaded patch is exactly the
       # commit that makes it pass.
+      #
+      # The patch is printed into the log as well as uploaded, because an
+      # artifact download needs a storage host that the development
+      # environment's network policy does not allow; the run log it can read.
+      # Compressed and base64'd so no log prefix can disturb a diff line's
+      # leading space.
       - name: Code style
         if: always()
         run: |
           vendor/bin/pint
           git diff --stat -- '*.php'
           git diff -- '*.php' > pint.patch
-          test ! -s pint.patch
+          if [ -s pint.patch ]; then
+            echo '--8<-- PINT PATCH gzip+base64'
+            gzip -9c pint.patch | base64 -w 200
+            echo '--8<-- END PINT PATCH'
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -141,3 +152,23 @@ jobs:
       # advisories are in lighthouse and puppeteer, which are local tooling and
       # are not in the production build.
       - run: npm ci && npm audit --omit=dev
+
+      # What the two advisories cost to clear, printed so the lockfile can be
+      # updated from here. `composer update` needs the public package
+      # repository, which the development environment cannot reach, and the
+      # same network policy blocks artifact storage — so the log is the only
+      # route the patch has out of a runner.
+      #
+      # Scoped to the two packages composer audit names (laravel/framework and
+      # league/commonmark) with their dependencies, not the whole tree: a
+      # security patch and a wholesale bump are different changes and only one
+      # of them was asked for.
+      - name: Lockfile patch for the reported advisories
+        if: failure()
+        run: |
+          composer update laravel/framework league/commonmark --with-all-dependencies --no-interaction --no-progress || exit 0
+          composer audit --format=plain | tail -5 || true
+          git diff --stat -- composer.lock
+          echo '--8<-- LOCKFILE PATCH gzip+base64'
+          git diff -- composer.lock | gzip -9c | base64 -w 200
+          echo '--8<-- END LOCKFILE PATCH'

@@ -46,6 +46,21 @@ jobs:
       - name: Record the advisories after
         run: composer audit --format=plain > audit-after.txt 2>&1 || true; tail -5 audit-after.txt
 
+      # Before the pull request, not after it. Opening a PR from a workflow
+      # needs "Allow GitHub Actions to create and approve pull requests" turned
+      # on for the repository, and it is off by default — so the result of the
+      # update has to survive that step failing. With the lockfile uploaded,
+      # the patch can be taken from the run and committed by hand.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-update
+          path: |
+            composer.lock
+            audit-before.txt
+            audit-after.txt
+          if-no-files-found: ignore
+
       - name: Open a pull request
         uses: peter-evans/create-pull-request@v7
         with:

@@ -95,7 +95,7 @@ let a later reader assume the inbox watches the regulators.
 Owner is approaching SPA and Tadawul directly about access rather than scraping
 around them.
 
-## Pint has never been run across the repository
+## Pint has never been run across the repository — resolved 2026-12-08
 
 The engineering rules list "Pint reports 0 issues" as part of the definition of
 done. The first CI run put that to the test: `vendor/bin/pint --test` fails on
@@ -106,11 +106,16 @@ So the gate was never met and nobody knew, because nothing ran it. CI now checks
 only the files a branch touches, which holds new work to the standard without
 reporting a backlog as if it were a regression.
 
-To finish it: `vendor/bin/pint` across the tree, as one commit of its own that
-changes nothing but formatting, then widen the CI step back to the whole
-repository. It is mechanical and safe — the rules in question reorder imports
-and shorten fully-qualified names — but it touches enough files that mixing it
-into any other commit would bury the real change.
+**Done.** The scoped gate turned out to be worse than either alternative: it
+held a branch to the standard for files it had merely added a line to, so the
+audit branch inherited 23 issues in code it did not write, while the rest of
+the tree stayed unformatted and unreported.
+
+So the CI step now runs Pint over the whole tree in fix mode, fails while any
+PHP file is unformatted, and uploads the diff — the patch is the commit that
+clears it. The one-off formatting commit it produced changes nothing but
+whitespace, import order and fully-qualified names, and is kept separate from
+every change around it.
 
 ## Article revision history — written, not readable
 
