@@ -10,8 +10,8 @@ use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MissingAttributeException;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -116,10 +116,21 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     /**
      * Anyone who can put words in front of readers must hold a second factor.
+     *
+     * `article.publish` alone was too narrow. The `seo` role is deliberately
+     * denied it — and was therefore never asked for a second factor — while
+     * holding `article.update.any`, which is the whole of TaxonomyPolicy. An
+     * Opportunity goes live by typing a date into a plain form field, with no
+     * gate and no transition action behind it, and opportunities render on the
+     * public site and on the homepage. So a role denied publish rights, and
+     * exempted from 2FA on that basis, could put content in front of readers.
+     *
+     * The test is what the sentence above already said: can this account make
+     * something public, by any route it has.
      */
     public function requiresTwoFactor(): bool
     {
-        return $this->can('article.publish');
+        return $this->can('article.publish') || $this->can('article.update.any');
     }
 
     // ------------------------------------------------------------------

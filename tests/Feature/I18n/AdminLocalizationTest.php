@@ -2,11 +2,21 @@
 
 declare(strict_types=1);
 
+use App\Enums\ArticleStatus;
+use App\Filament\Resources\Articles\Schemas\ArticleEntityFields;
+use App\Filament\Resources\Articles\Support\GateTabMap;
+use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
+use App\Http\Middleware\SetAdminLocale;
+use App\Models\Article;
+use App\Models\Source;
 use App\Models\User;
 use App\Notifications\SourceDisabled;
+use App\Support\AuditDescription;
 use App\Support\Locales;
-use Illuminate\Support\Facades\Notification;
+use Filament\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Lang;
+use Livewire\Mechanisms\PersistentMiddleware\PersistentMiddleware;
 
 use function Pest\Livewire\livewire;
 
@@ -96,11 +106,11 @@ it('holds every key the panel can use: wrapped literals, views and translated co
             }
         }
     }
-    foreach (\App\Filament\Resources\Articles\Schemas\ArticleEntityFields::KINDS as $kind) {
+    foreach (ArticleEntityFields::KINDS as $kind) {
         array_push($used, ...array_filter([$kind['label'], $kind['hint']]));
     }
-    array_push($used, ...array_values((new ReflectionClass(\App\Filament\Resources\Roles\RoleResource::class))->getConstant('AREAS')));
-    array_push($used, ...array_column((new ReflectionClass(\App\Filament\Resources\Articles\Support\GateTabMap::class))->getConstant('MAP'), 'label'));
+    array_push($used, ...array_values((new ReflectionClass(RoleResource::class))->getConstant('AREAS')));
+    array_push($used, ...array_column((new ReflectionClass(GateTabMap::class))->getConstant('MAP'), 'label'));
 
     expect(array_values(array_diff(array_unique($used), array_keys($catalogue))))->toBe([]);
 });
@@ -165,8 +175,8 @@ it('keeps the user’s language on Livewire updates, so validation errors are in
     $this->actingAs($user);
 
     // A Livewire update re-runs only persistent middleware; the locale is one.
-    expect(collect(app(\Livewire\Mechanisms\PersistentMiddleware\PersistentMiddleware::class)->getPersistentMiddleware()))
-        ->toContain(\App\Http\Middleware\SetAdminLocale::class);
+    expect(collect(app(PersistentMiddleware::class)->getPersistentMiddleware()))
+        ->toContain(SetAdminLocale::class);
 
     app()->setLocale('en');
     livewire(CreateUser::class)->fillForm(['name' => '', 'email' => ''])->call('create')
@@ -177,7 +187,7 @@ it('keeps the user’s language on Livewire updates, so validation errors are in
 it('sends a notification in its recipient’s language, not the worker’s', function (): void {
     config()->set('mail.default', 'array');
     $editor = User::factory()->create(['locale' => 'fr']);
-    $source = \App\Models\Source::factory()->create(['name' => 'Wire', 'consecutive_failures' => 5]);
+    $source = Source::factory()->create(['name' => 'Wire', 'consecutive_failures' => 5]);
 
     // The worker's locale is Arabic; the mail must still be French.
     app()->setLocale('ar');
@@ -190,17 +200,17 @@ it('sends a notification in its recipient’s language, not the worker’s', fun
 });
 
 it('presents an audit entry in the panel language without changing what was stored', function (): void {
-    $article = \App\Models\Article::factory()->create();
+    $article = Article::factory()->create();
     $entry = activity('article.status')->performedOn($article)
         ->withProperties(['from' => 'idea', 'to' => 'assigned'])->log('مُسندة ← فكرة');
     $created = activity()->performedOn($article)->log('created');
 
     app()->setLocale('en');
-    expect(\App\Support\AuditDescription::present($entry))->toBe(\App\Enums\ArticleStatus::Idea->label().' → '.\App\Enums\ArticleStatus::Assigned->label())
-        ->and(\App\Support\AuditDescription::present($created))->toBe('Created');
+    expect(AuditDescription::present($entry))->toBe(ArticleStatus::Idea->label().' → '.ArticleStatus::Assigned->label())
+        ->and(AuditDescription::present($created))->toBe('Created');
 
     app()->setLocale('ar');
-    expect(\App\Support\AuditDescription::present($entry))->toBe(\App\Enums\ArticleStatus::Assigned->label().' ← '.\App\Enums\ArticleStatus::Idea->label());
+    expect(AuditDescription::present($entry))->toBe(ArticleStatus::Assigned->label().' ← '.ArticleStatus::Idea->label());
 
     // The evidence is untouched.
     expect($entry->fresh()->description)->toBe('مُسندة ← فكرة')->and($created->fresh()->description)->toBe('created');
@@ -212,13 +222,13 @@ it('sends the password-reset mail in the user’s language', function (string $c
     config()->set('mail.default', 'array');
     $user = User::factory()->create(['locale' => $code]);
 
-    $notification = new \Filament\Auth\Notifications\ResetPassword('token');
+    $notification = new ResetPassword('token');
     $notification->url = 'https://masar.test/reset';
     $user->notify($notification);
 
     $message = collect(app('mailer')->getSymfonyTransport()->messages())->last()->getOriginalMessage();
-    expect($message->getSubject())->toBe(\Illuminate\Support\Facades\Lang::get('Reset Password Notification', [], $code))
-        ->and(html_entity_decode(strip_tags((string) $message->getHtmlBody()), ENT_QUOTES))->toContain(\Illuminate\Support\Facades\Lang::get('If you did not request a password reset, no further action is required.', [], $code));
+    expect($message->getSubject())->toBe(Lang::get('Reset Password Notification', [], $code))
+        ->and(html_entity_decode(strip_tags((string) $message->getHtmlBody()), ENT_QUOTES))->toContain(Lang::get('If you did not request a password reset, no further action is required.', [], $code));
     if ($code !== 'en') {
         expect($message->getSubject())->not->toBe('Reset Password Notification');
     }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\HomepageLayout;
+use Illuminate\Testing\TestResponse;
 
 /*
  * The public CSP: present on every public HTML page, a fresh nonce on each
@@ -11,7 +12,7 @@ use App\Models\HomepageLayout;
  */
 beforeEach(fn () => HomepageLayout::factory()->create(['is_active' => true]));
 
-function csp(\Illuminate\Testing\TestResponse $r): string
+function csp(TestResponse $r): string
 {
     return (string) $r->headers->get('Content-Security-Policy');
 }

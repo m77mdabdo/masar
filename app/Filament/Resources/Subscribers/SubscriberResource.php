@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Subscribers;
 
-use App\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use App\Enums\SubscriberStatus;
+use App\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use App\Models\Subscriber;
 use BackedEnum;
 use Filament\Actions\BulkAction;
@@ -114,6 +114,14 @@ class SubscriberResource extends Resource
                     BulkAction::make('export')
                         ->label(__('تصدير CSV'))
                         ->icon('heroicon-o-arrow-down-tray')
+                        /*
+                         * The page gate already answers this, and the record
+                         * set comes from the gated query — but an action with
+                         * no rule of its own is allowed by Filament, and this
+                         * one downloads every reader's email address. It states
+                         * its own bar rather than inheriting one.
+                         */
+                        ->visible(fn (): bool => auth()->user()?->can('settings.manage') ?? false)
                         ->deselectRecordsAfterCompletion()
                         ->action(fn (Collection $records) => response()->streamDownload(
                             function () use ($records): void {

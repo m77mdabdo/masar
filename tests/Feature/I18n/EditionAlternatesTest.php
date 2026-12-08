@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Enums\TranslationStatus;
+use App\Http\Middleware\SetLocale;
 use App\Models\Article;
 use App\Models\HomepageLayout;
+use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Settings;
 
 /*
  * hreflang, the switcher and the sitemap answer one question — which editions
@@ -70,8 +73,19 @@ it('keeps the search and its filters when the reader changes edition', function 
 
     // Symfony normalises the order of the parameters; their values travel intact.
     $fr = e(route('web.search', 'fr').'?page=2&q=aramco');
-    expect($html)->toContain('hreflang="fr" href="'.$fr.'"')
-        ->toContain('href="'.$fr.'" hreflang="fr" lang="fr" dir="ltr"');
+
+    // The switcher is the reader's: it carries the search and the page they
+    // are on into the other edition.
+    expect($html)->toContain('href="'.$fr.'" hreflang="fr" lang="fr" dir="ltr"');
+
+    // <link rel="alternate"> is the crawler's, and it has to name the same URL
+    // the French page would give as its own canonical — which is
+    // url()->current(), without the query. A cluster whose members disagree
+    // with their own canonicals is discarded whole, so one set of alternates
+    // answers both consumers and each gets the form its job requires.
+    expect($html)->toContain('rel="alternate" hreflang="fr" href="'.e(route('web.search', 'fr')).'"')
+        ->not->toContain('rel="alternate" hreflang="fr" href="'.$fr.'"')
+        ->toContain('<link rel="canonical" href="'.e(url('/en/search')).'">');
 });
 
 it('switches to the same story in another edition, or says it will land on the front page', function (): void {
@@ -98,9 +112,9 @@ it('hides the switcher while a single edition is live', function (): void {
 });
 
 it('remembers the chosen edition for the bare root', function (): void {
-    $this->get('/en')->assertOk()->assertCookie(\App\Http\Middleware\SetLocale::COOKIE, 'en');
+    $this->get('/en')->assertOk()->assertCookie(SetLocale::COOKIE, 'en');
 
-    $this->withCookie(\App\Http\Middleware\SetLocale::COOKIE, 'fr')
+    $this->withCookie(SetLocale::COOKIE, 'fr')
         ->get('/', ['Accept-Language' => 'ar'])
         ->assertRedirect(route('web.home', 'fr'));
 });
@@ -110,7 +124,7 @@ it('gives the sitemap reciprocal hreflang sets', function (): void {
     $en = translated($source, 'en', true);
     $urls = app(EntityUrl::class);
     // Demo mode hides the sitemap; this is the published site's sitemap.
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
 
     $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
     $ar = $urls->for($source, 'ar', true);

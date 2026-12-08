@@ -65,7 +65,7 @@ class RoleSeeder extends Seeder
 
         'writer' => [
             'article.view', 'article.create', 'article.update.own', 'article.transition', 'article.translate',
-            ],
+        ],
 
         'researcher' => [
             'article.view', 'article.create', 'article.update.own', 'article.transition',

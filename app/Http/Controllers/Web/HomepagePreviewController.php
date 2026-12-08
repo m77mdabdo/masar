@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Models\HomepageLayout;
 use App\Queries\ComposeHomepage;
+use App\Support\Locales;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -18,7 +19,7 @@ class HomepagePreviewController
         return view('filament.pages.homepage-preview', [
             'layout' => $layout,
             // The edition the editor works in: an English panel previews the English front page.
-            'sections' => $compose($layout, \App\Support\Locales::exists(app()->getLocale()) ? app()->getLocale() : \App\Support\Locales::default()),
+            'sections' => $compose($layout, Locales::exists(app()->getLocale()) ? app()->getLocale() : Locales::default()),
         ]);
     }
 }

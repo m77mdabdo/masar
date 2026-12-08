@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\Intelligence\AlertOnHighImportance;
 use App\Models\IntelligenceItem;
+use App\Models\User;
 use App\Notifications\HighImportanceItem;
 use Illuminate\Support\Facades\Notification;
 
@@ -88,7 +89,7 @@ it('reaches the in-app centre as well as email', function (): void {
     app(AlertOnHighImportance::class)($item);
 
     Notification::assertSentTo(
-        App\Models\User::whereHas('roles', fn ($q) => $q->where('name', 'editor_in_chief'))->first(),
+        User::whereHas('roles', fn ($q) => $q->where('name', 'editor_in_chief'))->first(),
         HighImportanceItem::class,
         fn (HighImportanceItem $n, array $channels): bool => in_array('database', $channels, true)
             && in_array('mail', $channels, true),

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Web;
+use App\Http\Middleware\SetAdminLocale;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -130,5 +131,5 @@ Route::get('/', Web\RootRedirectController::class)->name('web.root');
  */
 Route::get('/admin/homepage/preview/{layout}', Web\HomepagePreviewController::class)
     // Outside the panel, so the panel's locale middleware is named here.
-    ->middleware(['web', 'auth', \App\Http\Middleware\SetAdminLocale::class])
+    ->middleware(['web', 'auth', SetAdminLocale::class])
     ->name('admin.homepage.preview');

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\ArticleStatus;
 use App\Enums\EntityRole;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Person;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * beside; a topic is worth knowing who turns up in it. An author page is an
  * E-E-A-T surface, so its structure matters more than its visual depth.
  */
-function mentioningArticle(array $entities, array $attributes = []): App\Models\Article
+function mentioningArticle(array $entities, array $attributes = []): Article
 {
     $article = publishableArticle(array_merge([
         'status' => ArticleStatus::Published,

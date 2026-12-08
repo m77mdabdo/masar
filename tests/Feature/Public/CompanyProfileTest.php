@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Enums\ArticleStatus;
+use App\Enums\EntityRole;
+use App\Models\Article;
 use App\Models\Company;
 use App\Models\Person;
 use App\Queries\EntityProfileQuery;
@@ -15,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * else appears in the same stories** are what `entity_mentions` being
  * polymorphic actually buys.
  */
-function articleMentioning(array $entities, array $attributes = []): App\Models\Article
+function articleMentioning(array $entities, array $attributes = []): Article
 {
     $article = publishableArticle(array_merge([
         'status' => ArticleStatus::Published,
@@ -27,7 +29,7 @@ function articleMentioning(array $entities, array $attributes = []): App\Models\
         $article->mentions()->create([
             'entity_type' => $type,
             'entity_id' => $id,
-            'role' => App\Enums\EntityRole::Primary,
+            'role' => EntityRole::Primary,
             'prominence' => 80,
         ]);
     }

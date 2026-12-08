@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Topic;
 use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Locales;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -53,6 +54,7 @@ class SitemapController
 
         $articles = Article::query()
             ->published()
+            ->where('noindex', false)
             ->where('published_at', '>=', now()->subHours(48))
             ->with('category')
             ->orderByDesc('published_at')
@@ -75,7 +77,7 @@ class SitemapController
      */
     private function entries(): array
     {
-        $locales = \App\Support\Locales::enabled();
+        $locales = Locales::enabled();
         $categories = Category::query()->where('is_active', true)->get();
         $topics = Topic::query()->get();
         $entries = [];
@@ -96,7 +98,7 @@ class SitemapController
         }
 
         $groups = [];
-        Article::query()->published()->whereIn('locale', $locales)->with('category')
+        Article::query()->published()->where('noindex', false)->whereIn('locale', $locales)->with('category')
             ->chunkById(500, function ($articles) use (&$groups): void {
                 foreach ($articles as $article) {
                     $groups[$article->translation_group_id][$article->locale] = [

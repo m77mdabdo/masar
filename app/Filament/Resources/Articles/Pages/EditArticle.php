@@ -16,6 +16,7 @@ use App\Filament\Resources\Articles\Support\ArticleTransitionActions;
 use App\Filament\Resources\Articles\Support\GateTabMap;
 use App\Filament\Resources\Articles\Support\TranslationActions;
 use App\Models\Article;
+use App\Support\Locales;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -49,7 +50,7 @@ class EditArticle extends EditRecord
     {
         /** @var Article $article */
         $article = $this->getRecord();
-        $name = fn (Article $a): string => \App\Support\Locales::name($a->locale);
+        $name = fn (Article $a): string => Locales::name($a->locale);
         $state = fn (Article $a): string => trim(($a->translation_status?->label() ?? '')
             .($a->translationIsOutdated() ? ' · '.__('admin.translation.outdated') : ''), ' ·');
 
@@ -117,8 +118,21 @@ class EditArticle extends EditRecord
 
     protected function beforeSave(): void
     {
-        // A snapshot before every meaningful update, so a bad edit is recoverable.
-        app(CreateArticleRevision::class)($this->getRecord(), auth()->user());
+        /*
+         * A snapshot before every meaningful update.
+         *
+         * "So a bad edit is recoverable" is what this said, and it was not
+         * true: nothing in the panel can read a revision, view one or restore
+         * one. The snapshot is real and is worth keeping — it is the only
+         * record of what a story said before an edit — but the recovery it
+         * describes is a job, not a fact, and it is in docs/DEFERRED.md with
+         * what building it needs.
+         *
+         * Skipped when nothing editorial changed: there was no dirty check, so
+         * opening a story and pressing save wrote a full JSON copy of it plus
+         * two queries, and the table grew without bound on no-op saves.
+         */
+        app(CreateArticleRevision::class)->ifChanged($this->getRecord(), auth()->user());
     }
 
     protected function afterSave(): void

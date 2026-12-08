@@ -11,20 +11,27 @@
  * A default Filament panel looks like every other Filament panel. These tokens
  * come from docs/ENGINEERING.md §2 and are the same ones the public site uses, so the
  * newsroom works inside the brand rather than beside it.
+ *
+ * They were not. This comment said "the same ones the public site uses" while
+ * eight of the ten values were the pre-October palette, so the newsroom was
+ * sitting in a brand the site had stopped using. Copied from
+ * resources/css/app.css; the measured ratios live there, next to the values,
+ * and that file stays the single source for them. Anything changed there has
+ * to be changed here in the same commit.
  */
 @theme {
-    --masar-g-950: #071A10;
-    --masar-g-900: #0E2A1C;
-    --masar-g-700: #1A4531;
-    --masar-g-600: #1E5E3F;
+    --masar-g-950: #001D17;
+    --masar-g-900: #002E24;
+    --masar-g-700: #0F4A3B;
+    --masar-g-600: #14614C;
     --masar-mint:  #7FB69A;
-    --masar-cream: #F6F4EF;
-    --masar-line:  #E2DED4;
-    --masar-ink:   #14181A;
+    --masar-cream: #F5F2E9;
+    --masar-line:  #E4DFD1;
+    --masar-ink:   #0D1C17;
     /* Semantic only — mint owns the accent role. */
     --masar-gold:  #C9A063;
     /* Tertiary text: metadata, timestamps, captions. */
-    --masar-ink-3: #61696F;
+    --masar-ink-3: #5E6A63;
 
     --font-display: 'Readex Pro', system-ui, sans-serif;
     --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;

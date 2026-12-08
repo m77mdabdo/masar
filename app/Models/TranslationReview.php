@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\TranslationReviewStatus;
+use App\Support\EditionReview;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TranslationReview extends Model
 {
     use HasFactory;
+
+    /**
+     * This register is one of the two inputs to "has a native speaker read
+     * this edition?", and that answer is memoised for the request. Approving a
+     * file changes it, so a memo taken before the approval has to go with the
+     * write — otherwise the page whose whole job is to disclose the state of
+     * the review keeps reporting the state it happened to read first.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => app(EditionReview::class)->forget());
+        static::deleted(fn () => app(EditionReview::class)->forget());
+    }
 
     protected $fillable = [
         'locale',

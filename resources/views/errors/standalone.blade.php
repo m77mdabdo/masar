@@ -36,7 +36,7 @@
             <div class="flex h-[3.375rem] items-center">
                 <span class="flex items-baseline gap-2.5">
                     <span class="font-display text-[2.375rem] font-semibold leading-none tracking-[0.05em] text-g-950">MASAR</span>
-                    <span class="font-display text-[1.5rem] font-bold leading-none text-g-700">مسار</span>
+                    <span class="font-display text-[1.5rem] font-semibold leading-none text-g-700">مسار</span>
                 </span>
             </div>
         </x-ui.container>

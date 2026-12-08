@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\Article;
 use App\Models\HomepageLayout;
+use App\Support\Locales;
 
 beforeEach(function (): void {
     HomepageLayout::factory()->create(['is_active' => true]);
@@ -60,13 +62,13 @@ it('emits hreflang for enabled locales plus x-default', function (): void {
 // ---- Six editions (owner's ruling, 2026-10-28) ------------------------------
 
 it('registers all six editions with a distinct URL code and BCP 47 tag', function (): void {
-    expect(\App\Support\Locales::codes())->toBe(['ar', 'en', 'fr', 'hi', 'ur-pk', 'zh-hans'])
-        ->and(array_map(\App\Support\Locales::tag(...), \App\Support\Locales::codes()))
+    expect(Locales::codes())->toBe(['ar', 'en', 'fr', 'hi', 'ur-pk', 'zh-hans'])
+        ->and(array_map(Locales::tag(...), Locales::codes()))
         ->toBe(['ar', 'en', 'fr', 'hi', 'ur-PK', 'zh-Hans']);
 });
 
 it('runs Arabic and Urdu right to left and the other four left to right', function (): void {
-    $rtl = array_values(array_filter(\App\Support\Locales::codes(), fn (string $c): bool => \App\Support\Locales::dir($c) === 'rtl'));
+    $rtl = array_values(array_filter(Locales::codes(), fn (string $c): bool => Locales::dir($c) === 'rtl'));
 
     expect($rtl)->toBe(['ar', 'ur-pk']);
 });
@@ -74,13 +76,13 @@ it('runs Arabic and Urdu right to left and the other four left to right', functi
 it('sets Urdu in Nastaliq, not in the Arabic naskh face', function (): void {
     // Same Unicode block, a different writing tradition. Hindi is not a
     // substitute for Urdu either: a different script entirely.
-    expect(\App\Support\Locales::script('ur-pk'))->toBe('nastaliq')
-        ->and(\App\Support\Locales::script('ar'))->toBe('arabic')
-        ->and(\App\Support\Locales::script('hi'))->toBe('devanagari');
+    expect(Locales::script('ur-pk'))->toBe('nastaliq')
+        ->and(Locales::script('ar'))->toBe('arabic')
+        ->and(Locales::script('hi'))->toBe('devanagari');
 });
 
 it('maps any spelling of a browser tag back to the URL code', function (string $tag, ?string $code): void {
-    expect(\App\Support\Locales::fromTag($tag))->toBe($code);
+    expect(Locales::fromTag($tag))->toBe($code);
 })->with([
     ['ur_PK', 'ur-pk'], ['UR-pk', 'ur-pk'], ['zh-Hans', 'zh-hans'], ['zh_Hans', 'zh-hans'], ['fr', 'fr'], ['de', null],
 ]);
@@ -101,13 +103,13 @@ it('negotiates the root redirect on BCP 47 tags', function (): void {
 });
 
 it('stores a locale longer than two characters', function (): void {
-    $article = \App\Models\Article::factory()->create(['locale' => 'zh-hans']);
+    $article = Article::factory()->create(['locale' => 'zh-hans']);
 
     expect($article->fresh()->locale)->toBe('zh-hans');
 });
 
 it('serves all six editions by default, empty or not', function (string $code): void {
-    expect(\App\Support\Locales::enabled())->toBe(['ar', 'en', 'fr', 'hi', 'ur-pk', 'zh-hans']);
+    expect(Locales::enabled())->toBe(['ar', 'en', 'fr', 'hi', 'ur-pk', 'zh-hans']);
 
     $this->get('/'.$code)->assertOk();
     $this->get('/'.$code.'/about')->assertOk();

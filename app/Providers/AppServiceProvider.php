@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Company;
 use App\Models\Country;
 use App\Models\HomepageLayout;
+use App\Models\HomepageSection;
 use App\Models\Industry;
 use App\Models\Market;
 use App\Models\MenuItem;
@@ -21,33 +22,54 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
 use App\Policies\MenuItemPolicy;
+use App\Policies\RolePolicy;
 use App\Policies\SettingPolicy;
 use App\Policies\SubscriberPolicy;
 use App\Policies\TaxonomyPolicy;
+use App\Policies\UserPolicy;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\NullAiProvider;
+use App\Services\Translation\NullTranslationProvider;
+use App\Services\Translation\TranslationProvider;
 use App\Support\DemoContent;
+use App\Support\EditionReview;
+use App\Support\EditionTranslationLoader;
 use App\Support\Settings;
 use App\View\Composers\NavigationComposer;
+use Filament\Forms\Components\FileUpload;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Contracts\Role as RoleContract;
+use Spatie\Permission\Events\RoleAttachedEvent;
+use Spatie\Permission\Events\RoleDetachedEvent;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Scoped, not a plain singleton: the answer is cached for the request
+        // that asked, and a request that approves a review and then renders the
+        // page it governs must not read the answer from before it.
+        $this->app->scoped(EditionReview::class);
+
         // Package translations under our edition codes (ur-pk → ur, zh-hans →
         // zh_CN). extend(), not a binding: the translation provider is
         // deferred and would re-bind the loader after this one, silently.
         $this->app->extend('translation.loader', function ($loader, $app) {
-            $edition = new \App\Support\EditionTranslationLoader(
+            $edition = new EditionTranslationLoader(
                 $app['files'],
                 [base_path('vendor/laravel/framework/src/Illuminate/Translation/lang'), $app['path.lang']],
             );
@@ -66,8 +88,8 @@ class AppServiceProvider extends ServiceProvider
 
         // One driver ships, by ruling: no outside translation service. A real
         // one is added to this match and selected in config, never hard-wired.
-        $this->app->bind(\App\Services\Translation\TranslationProvider::class, fn () => match (config('masar.translation.driver')) {
-            default => new \App\Services\Translation\NullTranslationProvider,
+        $this->app->bind(TranslationProvider::class, fn () => match (config('masar.translation.driver')) {
+            default => new NullTranslationProvider,
         });
 
         // One instance per request: settings are read on nearly every page and
@@ -81,9 +103,9 @@ class AppServiceProvider extends ServiceProvider
         // keys Chinese as zh_CN, so those three panels showed "Remove" and
         // "Cancel" in English. FilePond reads its options from data-* on the
         // input it is created from; these are ours, in every edition.
-        \Filament\Forms\Components\FileUpload::configureUsing(fn (\Filament\Forms\Components\FileUpload $upload) => $upload->extraInputAttributes(
+        FileUpload::configureUsing(fn (FileUpload $upload) => $upload->extraInputAttributes(
             fn (): array => collect((array) __('admin.filepond'))
-                ->mapWithKeys(fn (string $label, string $option): array => ['data-'.\Illuminate\Support\Str::kebab($option) => $label])
+                ->mapWithKeys(fn (string $label, string $option): array => ['data-'.Str::kebab($option) => $label])
                 ->all(),
             merge: true,
         ));
@@ -91,7 +113,7 @@ class AppServiceProvider extends ServiceProvider
         // Production is HTTPS only; generate every URL that way even when the
         // edge terminates TLS and forwards plain HTTP.
         if ($this->app->environment('production')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
+            URL::forceScheme('https');
         }
 
         /*
@@ -119,6 +141,9 @@ class AppServiceProvider extends ServiceProvider
             'setting' => Setting::class,
             'source' => Source::class,
             'homepage_layout' => HomepageLayout::class,
+            'homepage_section' => HomepageSection::class,
+            'role' => Role::class,
+            'permission' => Permission::class,
 
             // Spatie's activity log (causer) and permission tables store User
             // morphs, so it must be mapped or enforceMorphMap() will reject them.
@@ -132,6 +157,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerPolicies();
         $this->registerRateLimiters();
+        $this->recordPermissionChanges();
 
         // Audit entries written while demo content is seeded are demo too, so
         // masar:purge-demo can return the log to what it was before the seed.
@@ -194,12 +220,70 @@ class AppServiceProvider extends ServiceProvider
      * misreading, the subscriber list among them. Any model reachable from the
      * panel is listed here.
      */
+    /**
+     * Role and permission changes, in the audit log.
+     *
+     * Granting someone `article.publish` is the most consequential thing an
+     * administrator can do, and it left no trace at all: Spatie's Role and
+     * Permission are vendor models, so they cannot carry LogsActivity, and
+     * RoleResource writes nothing of its own. Attaching a role to a user is a
+     * pivot write, which no model trait would catch either — Spatie fires its
+     * own events for that, and they are what is listened to here.
+     */
+    private function recordPermissionChanges(): void
+    {
+        foreach ([Role::class, Permission::class] as $model) {
+            foreach (['created', 'updated', 'deleted'] as $event) {
+                $model::{$event}(function (Model $subject) use ($event): void {
+                    activity()
+                        ->performedOn($subject)
+                        ->causedBy(auth()->user())
+                        ->withProperties(['attributes' => $subject->getAttributes()])
+                        ->log($event);
+                });
+            }
+        }
+
+        /*
+         * `rolesOrIds` is `mixed` on purpose and the event's own docblock says
+         * a listener must inspect it: the HasRoles trait passes ids, but
+         * anything may dispatch it with Role models or a Collection. Flattened
+         * to names or ids here, so the audit entry holds a readable list
+         * rather than a serialised model.
+         */
+        $roleNames = static fn (mixed $rolesOrIds): array => collect($rolesOrIds)
+            ->map(static fn (mixed $role): string => $role instanceof RoleContract
+                ? (string) $role->name
+                : (string) $role)
+            ->values()
+            ->all();
+
+        Event::listen(RoleAttachedEvent::class, function (RoleAttachedEvent $event) use ($roleNames): void {
+            activity()->performedOn($event->model)->causedBy(auth()->user())
+                ->withProperties(['roles' => $roleNames($event->rolesOrIds)])->log('role.attached');
+        });
+
+        Event::listen(RoleDetachedEvent::class, function (RoleDetachedEvent $event) use ($roleNames): void {
+            activity()->performedOn($event->model)->causedBy(auth()->user())
+                ->withProperties(['roles' => $roleNames($event->rolesOrIds)])->log('role.detached');
+        });
+    }
+
     private function registerPolicies(): void
     {
         Gate::policy(Article::class, ArticlePolicy::class);
         Gate::policy(MenuItem::class, MenuItemPolicy::class);
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(Subscriber::class, SubscriberPolicy::class);
+
+        /*
+         * Staff accounts and the roles behind every permission. Registered
+         * because absence is not denial: Filament reads a missing policy — and
+         * a policy missing the method — as allow, so `users.manage` was
+         * unbounded over super_admin until these existed.
+         */
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Role::class, RolePolicy::class);
 
         // The structured half of the content graph. One rule, one class.
         foreach ([

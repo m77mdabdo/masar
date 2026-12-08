@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Intelligence\Fetchers;
 
+use App\Support\PublicHttpUrl;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -90,10 +92,23 @@ final class RobotsPolicy
             self::CACHE_PREFIX.md5($origin.'|'.$token),
             now()->addMinutes(self::CACHE_MINUTES),
             function () use ($origin, $agent, $token): array {
+                // This class makes its own request, so it needs its own guard.
+                if (PublicHttpUrl::rejects($origin.'/robots.txt') !== null) {
+                    return ['state' => 'unreachable'];
+                }
+
                 try {
                     $response = Http::withHeaders(['User-Agent' => $agent])
                         ->timeout(10)
-                        ->withOptions(['allow_redirects' => ['max' => 3]])
+                        ->withOptions(['allow_redirects' => [
+                            'max' => 3,
+                            'protocols' => ['http', 'https'],
+                            'on_redirect' => function ($request, $response, $uri): void {
+                                if (PublicHttpUrl::rejects((string) $uri) !== null) {
+                                    throw new RuntimeException('redirect blocked');
+                                }
+                            },
+                        ]])
                         ->get($origin.'/robots.txt');
                 } catch (ConnectionException|Throwable) {
                     return ['state' => 'unreachable'];

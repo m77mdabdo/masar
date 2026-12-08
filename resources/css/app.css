@@ -72,6 +72,19 @@
         color-scheme: light;
     }
 
+    /*
+     * Used seven times and declared nowhere, so four intelligence tab panels,
+     * the language menu, the mobile nav and the mega menu all rendered on top
+     * of each other until Alpine booted and removed the attribute.
+     *
+     * `!important` is load-bearing here and is the documented exception: the
+     * elements carry their own display utilities, and Alpine's contract is
+     * that this rule outranks them until it takes the attribute off.
+     */
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         /*
          * Western Arabic numerals everywhere — a locked "never" in the brief,
@@ -267,6 +280,28 @@
      * Past it the photograph fades back in over 8rem and is left alone — a
      * longer fade dimmed the tower the headline sits beside.
      */
+    /*
+     * The seam between the ticker and the hero.
+     *
+     * The element has been in the markup since the hero was built, and a test
+     * pins both its position and its class — but no stylesheet in any revision
+     * ever defined it, so it rendered as 64px of nothing. The hero sits flush
+     * against the ticker with no inset, no radius and no gap, and this is what
+     * carries the join: the band colour at the very top, gone within the 4rem
+     * the element occupies.
+     *
+     * Same colour as the scrims rather than a new one, and no `dir` twin: a
+     * vertical fade reads the same in both directions.
+     */
+    .hero-seam {
+        background-image: linear-gradient(
+            180deg,
+            rgb(0 29 23 / 0.55) 0,
+            rgb(0 29 23 / 0.28) 45%,
+            transparent 100%
+        );
+    }
+
     .hero-scrim {
         --scrim-edge: calc(max(0px, (100vw - 1300px) / 2) + 2.75rem + max(26rem, 9.1 * clamp(2rem, 3.33vw, 3rem)));
         background-image: linear-gradient(

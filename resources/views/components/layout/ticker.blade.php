@@ -51,7 +51,7 @@
                         @endif
 
                         <span class="min-w-0">
-                            <span class="block truncate font-display text-[0.5625rem] font-bold uppercase leading-tight tracking-[0.12em] text-mint-2">
+                            <span class="block truncate font-display text-[0.5625rem] font-semibold uppercase leading-tight tracking-[0.12em] text-mint-2">
                                 <x-ui.bidi :text="\App\Support\MarketText::for($cell['label'])" />
                             </span>
                             <bdi class="nums-tabular block font-display text-[0.9375rem] font-semibold leading-tight tracking-[0.01em] text-white">{{ \App\Support\MarketText::for($cell['value']) }}</bdi>
@@ -83,7 +83,7 @@
                 {{-- The cell that terminates the band, one step lighter than it. --}}
                 @if ($href)
                     <a href="{{ $href }}"
-                       class="flex h-9 items-center gap-3 border-s border-white/[0.07] bg-g-850 px-[1.625rem] font-display text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-g-700">
+                       class="flex h-9 items-center gap-3 border-s border-white/[0.07] bg-g-850 px-[1.625rem] font-display text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-g-700">
                         <span>{{ __('site.market.pulse') }}</span>
                         <span aria-hidden="true" class="inline-block rtl:-scale-x-100">→</span>
                     </a>

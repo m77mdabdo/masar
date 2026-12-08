@@ -3,6 +3,11 @@
 <div class="border-b border-line bg-cream">
     <x-ui.container>
         <div class="flex h-[1.875rem] items-center justify-between gap-4 text-xs">
+            {{-- Priority, not a stack: this row is one 30px line. The demo badge
+                 is the stronger statement while it is on, and it is switched
+                 off to launch — which is precisely when the translation notice
+                 has to take its place, rather than the disclosure disappearing
+                 with the badge it was riding on. --}}
             @if (app(App\Support\DemoMode::class)->isOn())
                 {{-- Visible to a reader, not only to a crawler. Someone who lands
                      on this site should know what they are reading before they
@@ -11,6 +16,15 @@
                 <p role="status" class="flex min-w-0 items-center gap-2 text-ink-3">
                     <span class="shrink-0 rounded-full bg-gold-ink px-2 py-0.5 text-[0.6875rem] font-semibold leading-tight text-cream">{{ __('site.demo.badge') }}</span>
                     <span class="truncate"><span class="sm:hidden">{{ __('site.demo.short') }}</span><span class="hidden sm:inline">{{ __('site.demo.long') }}</span></span>
+                </p>
+            @elseif (app(App\Support\EditionReview::class)->needsNotice($locale))
+                {{-- Not aria-hidden, and role="status": a reader of this edition
+                     has to be told that every word in front of them is machine
+                     translation nobody has checked, whether they can see the
+                     badge or are hearing the page. --}}
+                <p role="status" class="flex min-w-0 items-center gap-2 text-ink-3">
+                    <span class="shrink-0 rounded-full border border-line px-2 py-0.5 text-[0.6875rem] font-semibold leading-tight text-ink">{{ __('site.translation.badge') }}</span>
+                    <span class="truncate"><span class="sm:hidden">{{ __('site.translation.short') }}</span><span class="hidden sm:inline">{{ __('site.translation.long') }}</span></span>
                 </p>
             @else
                 {{-- aria-hidden: the masthead carries the same line as real content,

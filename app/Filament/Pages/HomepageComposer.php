@@ -21,6 +21,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use UnitEnum;
@@ -285,9 +286,37 @@ class HomepageComposer extends Page
                             $s->id => ($s->title() ?? HomepageSectionType::tryFrom($s->type)?->label() ?? $s->type),
                         ])->all())
                     ->required()
-                    ->live(),
+                    ->live()
+                    /*
+                     * The picker is the only thing that fills this form, so it
+                     * has to load the section it names. Without this the form
+                     * stays empty and the save below forceFills from empty
+                     * state: the title becomes [] and every pinned article is
+                     * dropped. An automatic rule must never consume something
+                     * an editor pinned, and neither may this screen.
+                     */
+                    ->afterStateUpdated(function ($state, Set $set): void {
+                        $section = $this->ownedSection((int) $state);
+
+                        if ($section === null) {
+                            return;
+                        }
+
+                        $title = (array) $section->title;
+                        $config = (array) $section->config;
+
+                        $set('type', $section->type);
+                        $set('source', $section->source);
+                        $set('title_ar', $title['ar'] ?? null);
+                        $set('title_en', $title['en'] ?? null);
+                        $set('limit', $config['limit'] ?? null);
+                        $set('article_ids', array_map('intval', (array) ($config['article_ids'] ?? [])));
+                        $set('category_slug', $config['category_slug'] ?? null);
+                        $set('only_featured', (bool) ($config['only_featured'] ?? false));
+                    }),
                 ...$this->sectionSchema(),
             ])
+            // Empty on open by design: the section picker above fills it.
             ->fillForm(fn (): array => [])
             ->action(function (array $data): void {
                 $section = $this->ownedSection((int) $data['section_id']);

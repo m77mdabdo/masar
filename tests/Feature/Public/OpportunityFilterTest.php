@@ -110,7 +110,10 @@ it('paginates the filtered set, not the whole table', function (): void {
     // an empty page two.
     $html = $this->get('/ar/opportunities?sector=fintech')->assertOk()->getContent();
 
-    expect($html)->toContain('1 فرصة');
+    // Arabic has a singular form for one, so the count line reads
+    // «فرصة واحدة» and not «1 فرصة». The old string was what a missing
+    // plural rule produced, not what the page should say.
+    expect($html)->toContain('فرصة واحدة');
 });
 
 it('keeps filters across pagination links', function (): void {

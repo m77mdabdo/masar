@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Settings;
 
 /*
  * Demo mode defaults ON, and it suppresses indexing across every surface — the
@@ -14,9 +16,8 @@ use App\Support\EntityUrl;
  * relying on a default that is deliberately the other way.
  */
 beforeEach(function (): void {
-    app(App\Support\Settings::class)->set(App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
 });
-
 
 function publishedArticle(array $attributes = []): Article
 {

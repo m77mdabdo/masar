@@ -17,18 +17,31 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The only place `articles.status` is ever written.
+ * The only place in the application that `articles.status` is written.
  *
- * Not a model mutator, not a Filament action, not a seeder. Every status change
- * is authorised, validated against the transition map, gated when it reaches
+ * Not a model mutator, not a Filament action. Every status change is
+ * authorised, validated against the transition map, gated when it reaches
  * `published`, audited and announced — and a path that bypasses this class
  * bypasses all five.
+ *
+ * One exemption, named rather than implied: `ContentTranslationsSeeder` writes
+ * the column directly, because importing five editions of every story through
+ * this class would fire a publish event, a cache flush, a search reindex and a
+ * newsletter queue entry per row. It is a local-only seeder, it is gated on
+ * `app()->environment('local')`, and it does by hand the two things this class
+ * would otherwise have done for it: the gate count and the counters. That is
+ * written down at the write site too, so neither side can drift into claiming
+ * something the other does not do.
+ *
+ * `grep -rn "status' =>" app/ database/` is how that list stays honest.
  */
 class TransitionArticleStatus
 {
     public function __construct(
         private readonly EvaluatePublishGate $gate,
         private readonly UpdateGateFailuresCount $gateCount,
+        private readonly SyncArticleEntities $entities,
+        private readonly SyncArticleTopics $topics,
     ) {}
 
     /**
@@ -118,6 +131,22 @@ class TransitionArticleStatus
         // stamps fact_checked_at, for one — so the denormalised count is
         // refreshed here rather than left to drift until the next save.
         ($this->gateCount)($article);
+
+        /*
+         * Crossing the published line is what changes the truth of every
+         * "published rows only" counter on this article's topics and entities.
+         * They were refreshed only when the article was created or saved in
+         * the form, so a story tagged in `writing` and published from the
+         * pipeline board left both understated until someone re-saved it or
+         * ran `masar:recount`.
+         *
+         * Only on the crossing: an idea moving to `research` changes nothing
+         * a counter counts.
+         */
+        if (($from === ArticleStatus::Published) !== ($to === ArticleStatus::Published)) {
+            $this->entities->recountFor($article);
+            $this->topics->recount($article->topics()->pluck('topics.id')->map(fn ($id): int => (int) $id)->all());
+        }
 
         ArticleStatusChanged::dispatch($article, $from, $to, $actor, $note);
 

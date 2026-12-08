@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Support\EntityUrl;
-use Illuminate\Support\Facades\DB;
+use Illuminate\View\ComponentAttributeBag;
 
 /*
  * A media record's `focal` decides where the crop sits, on the big story and
  * the article hero alike; without one the default 50% 40% applies.
  */
 it('crops the article hero around the photograph’s own focal point', function (): void {
-    $article = publishableArticle(['status' => \App\Enums\ArticleStatus::Published, 'published_at' => now()->subHour()]);
+    $article = publishableArticle(['status' => ArticleStatus::Published, 'published_at' => now()->subHour()]);
     $article->heroMedia->setCustomProperty('focal', '40% 40%')->save();
 
     $this->get(app(EntityUrl::class)->for($article->fresh(), 'ar'))->assertOk()->assertSee('object-position: 40% 40%', false);
@@ -45,12 +46,12 @@ it('gives the near-square tablet stage its own crop centre when the image has on
         ->toContain('--focal-at: var(--focal-md, var(--focal, 50% 50%));')
         ->toContain('transform-origin: var(--focal-at, var(--focal, 50% 50%));');
 
-    $slides = collect(range(1, 2))->map(fn () => \App\Models\Article::factory()->withHeroImage()->create());
+    $slides = collect(range(1, 2))->map(fn () => Article::factory()->withHeroImage()->create());
     $slides[1]->heroMedia->setCustomProperty('focal', '56% 40%')->setCustomProperty('focal_md', '65% 40%')->save();
 
     $html = view('components.home.big-story', [
         'section' => ['title' => 'x', 'items' => $slides->map->fresh()], 'backdrop' => null,
-        'attributes' => new \Illuminate\View\ComponentAttributeBag,
+        'attributes' => new ComponentAttributeBag,
     ])->render();
 
     expect($html)->toContain('--focal: 56% 40%; --focal-md: 65% 40%;')

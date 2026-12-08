@@ -11,11 +11,11 @@ use App\Exceptions\TranslationNotAllowed;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Jobs\TranslateArticle;
 use App\Models\Article;
+use App\Services\Translation\NullTranslationProvider;
 use App\Services\Translation\SegmentGuard;
 use App\Services\Translation\TranslationProvider;
 use App\Services\Translation\TranslationRejected;
 use App\Services\Translation\TranslationResult;
-use App\Support\TranslatableContent;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
@@ -249,7 +249,7 @@ it('keeps the editorial-standards promise of human-written text true', function 
     // to say what then happens (machine draft, human review) before it ships.
     foreach (['null', 'deepl', 'anything'] as $driver) {
         config()->set('masar.translation.driver', $driver);
-        expect(app(TranslationProvider::class))->toBeInstanceOf(\App\Services\Translation\NullTranslationProvider::class);
+        expect(app(TranslationProvider::class))->toBeInstanceOf(NullTranslationProvider::class);
     }
 
     // Since 2026-10-29 the page says what happens: originals are written by a

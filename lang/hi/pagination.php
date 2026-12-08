@@ -1,6 +1,6 @@
 <?php
 
 return [
-  'previous' => '&laquo; पिछला',
-  'next' => 'अगला &raquo;',
+    'previous' => '&laquo; पिछला',
+    'next' => 'अगला &raquo;',
 ];

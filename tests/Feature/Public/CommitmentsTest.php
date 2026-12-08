@@ -7,7 +7,9 @@ use App\Actions\Translation\SyncTranslationReviews;
 use App\Enums\ArticleStatus;
 use App\Models\HomepageLayout;
 use App\Models\TranslationReview;
+use App\Support\DemoMode;
 use App\Support\EntityUrl;
+use App\Support\Settings;
 
 /*
  * R12: a sentence on a public page that describes what the system does owes a
@@ -76,9 +78,9 @@ it('links each legal page to the page itself, never to About', function (): void
 });
 
 it('says the people in demo content are fictional only while the demo is on', function (): void {
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, true);
+    app(Settings::class)->set(DemoMode::SETTING, true);
     $this->get('/en/team')->assertSee(__('pages.team.experts_demo', [], 'en'), false);
 
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
     $this->get('/en/team')->assertDontSee(__('pages.team.experts_demo', [], 'en'), false);
 });

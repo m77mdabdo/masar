@@ -56,6 +56,20 @@ final class Locales
         return (string) (self::all()[$code]['tag'] ?? $code);
     }
 
+    /**
+     * Google News takes ISO 639-1 and nothing else, with one exception: it
+     * wants Chinese written as a region, `zh-cn` or `zh-tw`. So neither the
+     * URL segment (`ur-pk`, `zh-hans`) nor the BCP 47 tag (`ur-PK`, `zh-Hans`)
+     * is right here — it is a third form, and giving it either of the other
+     * two is the bug where we advertise a code no crawler recognises.
+     */
+    public static function newsLanguage(string $code): string
+    {
+        $primary = strtolower(strtok(self::tag($code), '-') ?: $code);
+
+        return $primary === 'zh' ? 'zh-cn' : $primary;
+    }
+
     /** Open Graph's own form (`ar_SA`, `zh_CN`). */
     public static function og(string $code): string
     {

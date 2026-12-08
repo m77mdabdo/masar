@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Http\Middleware\SetLocale;
 use App\Support\Locales;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class RootRedirectController
     public function __invoke(Request $request): RedirectResponse
     {
         // A reader who chose an edition before gets it back.
-        $chosen = (string) $request->cookie(\App\Http\Middleware\SetLocale::COOKIE);
+        $chosen = (string) $request->cookie(SetLocale::COOKIE);
         if (Locales::isEnabled($chosen)) {
             return redirect()->route('web.home', ['locale' => $chosen], 302);
         }

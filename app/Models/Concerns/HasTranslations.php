@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
+use App\Support\Locales;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\HtmlString;
 
 /**
  * Structured data (categories, topics, companies, countries…) keeps one row and
@@ -56,20 +58,20 @@ trait HasTranslations
      * screen reader reads «مرقاة» in an English voice and the line breaks it
      * as Latin text. Escaped either way.
      */
-    public function displayName(?string $locale = null): \Illuminate\Support\HtmlString
+    public function displayName(?string $locale = null): HtmlString
     {
         $locale ??= app()->getLocale();
         $translation = $this->translation($locale);
         $name = e((string) $translation?->name);
 
         if ($translation === null || $translation->locale === $locale) {
-            return new \Illuminate\Support\HtmlString($name);
+            return new HtmlString($name);
         }
 
-        return new \Illuminate\Support\HtmlString(sprintf(
+        return new HtmlString(sprintf(
             '<bdi lang="%s" dir="%s">%s</bdi>',
-            e(\App\Support\Locales::tag($translation->locale)),
-            e(\App\Support\Locales::dir($translation->locale)),
+            e(Locales::tag($translation->locale)),
+            e(Locales::dir($translation->locale)),
             $name,
         ));
     }

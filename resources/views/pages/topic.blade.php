@@ -7,7 +7,11 @@
             @if ($topic->translate('description'))
                 <p class="mt-3 max-w-2xl text-ink-3">{{ $topic->translate('description') }}</p>
             @endif
-            <p class="nums-tabular mt-2 text-sm text-ink-3">{{ trans_choice('site.count.stories', $topic->articles_count) }}</p>
+            {{-- The paginator's own total, not topics.articles_count: that
+                 column counts every edition, and the list below it is one.
+                 A number that disagrees with the list under it is worse than
+                 no number at all. --}}
+            <p class="nums-tabular mt-2 text-sm text-ink-3">{{ trans_choice('site.count.stories', $articles->total()) }}</p>
         </header>
 
         {{-- Who appears in this topic's coverage. The graph answering a question

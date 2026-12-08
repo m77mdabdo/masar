@@ -31,8 +31,15 @@ class MarketsController
         return view('pages.markets', [
             'lead' => $lead,
             'markets' => Market::query()->with('translations')->orderBy('slug')->get(),
+            /*
+             * Coverage that actually mentions a market. The heading above this
+             * list says "latest markets coverage", and before this filter it
+             * was the site's latest anything — a success story about a founder
+             * rendered under a heading claiming it was markets coverage.
+             */
             'articles' => PublishedArticlesQuery::make()
                 ->forLocale($locale)
+                ->mentioningAnyOf('market')
                 ->excluding($lead?->getKey() ?? [])
                 ->latest()
                 ->paginate((int) setting('editorial.articles_per_page')),

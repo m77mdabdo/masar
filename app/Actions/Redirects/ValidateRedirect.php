@@ -61,6 +61,10 @@ class ValidateRedirect
             $problems[] = __('الوجهة نفسها محوّلة — السلسلة يجب ألا تتجاوز خطوة واحدة.');
         }
 
+        if ($this->continuesChain($from, $ignoreId)) {
+            $problems[] = __('هذا المسار وجهةُ تحويل آخر — السلسلة يجب ألا تتجاوز خطوة واحدة.');
+        }
+
         return $problems;
     }
 
@@ -91,6 +95,27 @@ class ValidateRedirect
     {
         return Redirect::query()
             ->where('from_path', $to)
+            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+    }
+
+    /**
+     * The same rule looked at from the other end: B → C where A → B already
+     * exists.
+     *
+     * Only the destination was checked, so a chain built in the order it reads
+     * went straight through. Create A → B, then B → C: `duplicates(B)` finds
+     * nothing because B is nobody's source yet, `createsLoop` finds nothing,
+     * `extendsChain(C)` finds nothing — and a reader at A now takes two hops,
+     * against the message this class prints when it catches the other order.
+     *
+     * Loops were already caught, because closing a cycle always lands on a
+     * path that is somebody's source. This was a chain bug, not a loop bug.
+     */
+    private function continuesChain(string $from, ?int $ignoreId): bool
+    {
+        return Redirect::query()
+            ->where('to_path', $from)
             ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
             ->exists();
     }

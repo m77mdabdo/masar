@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\HomepageLayout;
+use App\Support\DemoMode;
+use App\Support\Settings;
 use App\Support\SiteCookies;
 
 /*
@@ -36,10 +38,10 @@ it('states the visitor cookie’s real lifetime and the real counting window', f
 });
 
 it('carries the demonstration notice in the terms only while the demo is on', function (): void {
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, true);
+    app(Settings::class)->set(DemoMode::SETTING, true);
     $this->get('/en/terms')->assertSee(__('pages.legal.terms.demo_body', [], 'en'), false);
 
-    app(\App\Support\Settings::class)->set(\App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
     $this->get('/en/terms')->assertDontSee(__('pages.legal.terms.demo_body', [], 'en'), false);
 });
 

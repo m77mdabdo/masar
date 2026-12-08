@@ -129,7 +129,7 @@
                         <ul class="space-y-3">
                             @foreach ($radar->take(4) as $article)
                                 <li class="grid grid-cols-[auto_1fr] gap-3 border-b border-line pb-3 last:border-0">
-                                    <span class="nums-tabular font-display text-lg font-normal leading-none text-gold-ink" aria-hidden="true">
+                                    <span class="nums-tabular font-display text-lg font-medium leading-none text-gold-ink" aria-hidden="true">
                                         {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}
                                     </span>
                                     <span class="min-w-0">

@@ -115,6 +115,9 @@ class TopicResource extends Resource
             ->label(__('دمج'))
             ->icon('heroicon-o-arrows-pointing-in')
             ->color('warning')
+            // Moves every article off one topic and deletes it. A confirmation
+            // is a question, not a gate, so the policy answers first.
+            ->visible(fn (Topic $record): bool => auth()->user()?->can('update', $record) ?? false)
             ->requiresConfirmation()
             ->modalHeading(__('دمج الموضوع'))
             ->modalDescription(__('ستُنقل كل المواد إلى الموضوع الباقي، ويُحذف هذا الموضوع.'))

@@ -7,7 +7,9 @@ namespace App\Filament\Resources\Articles\Tables;
 use App\Actions\Articles\TransitionArticleStatus;
 use App\Enums\ArticleStatus;
 use App\Enums\ContentType;
+use App\Enums\TranslationStatus;
 use App\Models\Article;
+use App\Support\Locales;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
@@ -32,13 +34,13 @@ class ArticlesTable
              * category.translations is needed for the name; author is the byline.
              * Blocks, sources and revisions are never loaded here.
              */
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->addSelect(['editions_published' => \App\Models\Article::query()->from('articles as editions')
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->addSelect(['editions_published' => Article::query()->from('articles as editions')
                 ->selectRaw('count(*)')->whereColumn('editions.translation_group_id', 'articles.translation_group_id')
-                ->where('editions.status', \App\Enums\ArticleStatus::Published->value)->whereNull('editions.deleted_at')])->with([
-                'category:id,slug,color',
-                'category.translations',
-                'author:id,name',
-            ]))
+                ->where('editions.status', ArticleStatus::Published->value)->whereNull('editions.deleted_at')])->with([
+                    'category:id,slug,color',
+                    'category.translations',
+                    'author:id,name',
+                ]))
             ->defaultSort('updated_at', 'desc')
             ->columns([
                 TextColumn::make('title')
@@ -88,16 +90,16 @@ class ArticlesTable
 
                 TextColumn::make('locale')
                     ->label(__('admin.translation.language'))
-                    ->formatStateUsing(fn (?string $state): string => \App\Support\Locales::name((string) $state))
+                    ->formatStateUsing(fn (?string $state): string => Locales::name((string) $state))
                     ->toggleable(),
 
                 // How many of the six editions carry this story, published. A
                 // subquery in the list query, so it costs nothing per row.
                 TextColumn::make('editions_published')
                     ->label(__('النسخ المنشورة'))
-                    ->state(fn (\App\Models\Article $record): string => ((int) $record->editions_published).'/'.count(\App\Support\Locales::codes()))
+                    ->state(fn (Article $record): string => ((int) $record->editions_published).'/'.count(Locales::codes()))
                     ->badge()
-                    ->color(fn (\App\Models\Article $record): string => (int) $record->editions_published >= count(\App\Support\Locales::codes()) ? 'success' : 'warning')
+                    ->color(fn (Article $record): string => (int) $record->editions_published >= count(Locales::codes()) ? 'success' : 'warning')
                     ->toggleable(),
 
                 // The stored status only. "Outdated" needs the source's blocks,
@@ -107,9 +109,9 @@ class ArticlesTable
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state?->label() ?? '')
                     ->color(fn ($state): string => match ($state) {
-                        \App\Enums\TranslationStatus::Reviewed => 'success',
-                        \App\Enums\TranslationStatus::Failed => 'danger',
-                        \App\Enums\TranslationStatus::NeedsReview, \App\Enums\TranslationStatus::AwaitingTranslator => 'warning',
+                        TranslationStatus::Reviewed => 'success',
+                        TranslationStatus::Failed => 'danger',
+                        TranslationStatus::NeedsReview, TranslationStatus::AwaitingTranslator => 'warning',
                         default => 'gray',
                     })
                     ->placeholder(__('admin.translation.original'))
@@ -145,13 +147,13 @@ class ArticlesTable
 
                 SelectFilter::make('locale')
                     ->label(__('اللغة'))
-                    ->options(fn (): array => collect(\App\Support\Locales::codes())
-                        ->mapWithKeys(fn (string $c): array => [$c => \App\Support\Locales::name($c)])
+                    ->options(fn (): array => collect(Locales::codes())
+                        ->mapWithKeys(fn (string $c): array => [$c => Locales::name($c)])
                         ->all()),
 
                 SelectFilter::make('translation_status')
                     ->label(__('admin.translation.status'))
-                    ->options(\App\Enums\TranslationStatus::options()),
+                    ->options(TranslationStatus::options()),
 
                 SelectFilter::make('content_type')
                     ->label(__('نوع المحتوى'))
@@ -194,15 +196,32 @@ class ArticlesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    /*
+                     * Filament actions carry no automatic authorization — the
+                     * framework says so outright — so a bulk action without an
+                     * authorize() call is open to anyone who can reach the
+                     * list, which is `article.view`. The table is scoped to a
+                     * writer's own articles at every status, published ones
+                     * included, so without this a writer could put their own
+                     * story on the front page and in the newsletter with no
+                     * editor in the loop. `is_featured` is what
+                     * ComposeHomepage, the category pages, the issue page and
+                     * the newsletter all select on.
+                     *
+                     * Per record, not per action: the ownership and stage rules
+                     * in ArticlePolicy::update() are what matter here.
+                     */
                     BulkAction::make('feature')
                         ->label(__('تمييز'))
                         ->icon('heroicon-o-star')
+                        ->authorizeIndividualRecords('update')
                         ->action(fn (Collection $records) => $records->each->forceFill(['is_featured' => true])->each->save())
                         ->deselectRecordsAfterCompletion(),
 
                     BulkAction::make('unfeature')
                         ->label(__('إلغاء التمييز'))
                         ->icon('heroicon-o-star')
+                        ->authorizeIndividualRecords('update')
                         ->action(fn (Collection $records) => $records->each->forceFill(['is_featured' => false])->each->save())
                         ->deselectRecordsAfterCompletion(),
 

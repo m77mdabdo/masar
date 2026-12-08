@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\HomepageLayout;
 use App\Models\Media;
 use Database\Factories\Support\ArabicContent;
+use Database\Seeders\ImageLibrarySeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\View\ComponentAttributeBag;
 
@@ -239,7 +240,7 @@ it('describes every seeded backdrop without naming a city', function (): void {
     // The seeded backdrops are generated illustrations. Checked on the
     // seeder's own list, so a third added later is held to the same rule
     // without anyone remembering to add a fixture.
-    $backdrops = (new ReflectionClassConstant(Database\Seeders\ImageLibrarySeeder::class, 'BACKDROPS'))->getValue();
+    $backdrops = (new ReflectionClassConstant(ImageLibrarySeeder::class, 'BACKDROPS'))->getValue();
 
     expect($backdrops)->toHaveCount(2);
 
@@ -264,9 +265,15 @@ it('holds several backdrops and serves one of them per page load', function (): 
     // Not single-file any more: adding the second kept the first.
     expect($layout->fresh()->getMedia('backdrop')->modelKeys())->toEqualCanonicalizing($ids->all());
 
+    // It used to serve them at random, and this asserted that every one came
+    // up. It must not: the backdrop is the homepage's LCP element, and two
+    // files whose delivered weight differs by about 80% at 900w meant half of
+    // all returning visitors got a cold cache on the most important byte on
+    // the site, and the LCP figure could not be measured twice. Which backdrop
+    // runs is an editorial choice and belongs to the collection's order.
     $served = collect(range(1, 40))->map(fn (): int => $layout->fresh()->backdrop()->getKey())->unique();
 
-    expect($served->sort()->values()->all())->toEqual($ids->sort()->values()->all());
+    expect($served->all())->toBe([$ids->first()]);
 });
 
 it('keeps every slide in the layout so turning the carousel cannot change the height', function (): void {

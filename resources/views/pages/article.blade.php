@@ -42,6 +42,9 @@
     // Published translations only: a draft's URL 404s, and an alternate a
     // crawler cannot open is worse than none.
     $alternates = \App\Support\Alternates::forArticle($article);
+    // The crawler's set drops any edition marked noindex; the switcher's does
+    // not, because that edition is still a page a reader can open.
+    $indexableAlternates = \App\Support\Alternates::forArticle($article, indexableOnly: true);
 @endphp
 
 <x-layout.public
@@ -51,6 +54,7 @@
     :canonical="$canonical"
     :noindex="$article->noindex"
     :alternates="$alternates"
+    :indexable-alternates="$indexableAlternates"
     ogType="article"
     :preload="$article->heroMedia ? App\Support\MediaConversions::srcset($article->heroMedia) : null"
     :preloadSizes="$heroSizes"

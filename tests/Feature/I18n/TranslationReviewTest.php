@@ -2,10 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Actions\Articles\EvaluatePublishGate;
 use App\Actions\Translation\ApproveTranslationFile;
 use App\Actions\Translation\SyncTranslationReviews;
 use App\Enums\TranslationReviewStatus;
+use App\Enums\TranslationStatus;
 use App\Exceptions\TranslationNotAllowed;
+use App\Models\Article;
 use App\Models\TranslationReview;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -103,12 +106,12 @@ it('leaves editorial publication to the gate, whatever the interface review says
     TranslationReview::query()->where('locale', 'en')->each(fn ($r) => app(ApproveTranslationFile::class)($r, staff('editor_in_chief')));
 
     $source = publishableArticle();
-    $draft = \App\Models\Article::factory()->draft()->create([
+    $draft = Article::factory()->draft()->create([
         'locale' => 'en', 'translation_group_id' => $source->translation_group_id,
-        'source_article_id' => $source->id, 'translation_status' => \App\Enums\TranslationStatus::NeedsReview,
+        'source_article_id' => $source->id, 'translation_status' => TranslationStatus::NeedsReview,
     ]);
 
-    expect(array_column(app(\App\Actions\Articles\EvaluatePublishGate::class)->detailed($draft), 'rule'))->toContain('translation_review');
+    expect(array_column(app(EvaluatePublishGate::class)->detailed($draft), 'rule'))->toContain('translation_review');
 });
 
 it('records owner publication approval without recording a linguistic review', function (): void {

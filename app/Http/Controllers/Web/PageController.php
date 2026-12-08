@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Models\Person;
+use App\Support\SiteCookies;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -51,7 +52,7 @@ class PageController
 
     public function cookies(): View
     {
-        return view('pages.legal', ['page' => 'cookies', 'cookies' => \App\Support\SiteCookies::all()]);
+        return view('pages.legal', ['page' => 'cookies', 'cookies' => SiteCookies::all()]);
     }
 
     /**

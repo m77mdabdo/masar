@@ -6,6 +6,8 @@ use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\HomepageLayout;
+use App\Support\DemoMode;
+use App\Support\Settings;
 
 /*
  * Demo mode defaults ON, and it suppresses indexing across every surface — the
@@ -14,9 +16,8 @@ use App\Models\HomepageLayout;
  * relying on a default that is deliberately the other way.
  */
 beforeEach(function (): void {
-    app(App\Support\Settings::class)->set(App\Support\DemoMode::SETTING, false);
+    app(Settings::class)->set(DemoMode::SETTING, false);
 });
-
 
 /**
  * Structured data is how a news site appears in Top Stories at all, so a typo in

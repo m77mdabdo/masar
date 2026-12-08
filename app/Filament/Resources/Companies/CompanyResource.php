@@ -11,6 +11,7 @@ use App\Filament\Resources\Companies\Pages\ListCompanies;
 use App\Filament\Resources\Companies\RelationManagers\MentionsRelationManager;
 use App\Filament\Support\TranslationsField;
 use App\Models\Company;
+use App\Rules\SafeImage;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -25,6 +26,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
@@ -104,7 +106,7 @@ class CompanyResource extends Resource
                 ->image()
                 ->disk('public')
                 ->directory('companies')
-                ->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new \App\Rules\SafeImage])
+                ->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new SafeImage])
                 ->acceptedFileTypes(config('masar.media.accepted')),
 
             Toggle::make('is_verified')
@@ -151,6 +153,13 @@ class CompanyResource extends Resource
                 IconColumn::make('is_verified')->label(__('موثّقة'))->boolean(),
             ])
             ->filters([
+                /*
+             * Without this the six Restore and ForceDelete buttons on the Edit
+             * page are unreachable: nothing listed a trashed record, so the
+             * only way to one was to type its URL by hand. Buttons that cannot
+             * be reached are not a safety net, they are a claim of one.
+             */
+                TrashedFilter::make(),
                 SelectFilter::make('type')->label(__('النوع'))->options(CompanyType::options())->multiple(),
                 SelectFilter::make('industry')->label(__('القطاع'))->relationship('industry', 'slug')->searchable()->preload(),
                 SelectFilter::make('country')->label(__('الدولة'))->relationship('country', 'slug')->searchable()->preload(),

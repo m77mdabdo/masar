@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\ArticleStatus;
 use App\Enums\TranslationStatus;
 use App\Models\Article;
 use App\Models\HomepageLayout;
@@ -25,7 +26,7 @@ const EDITIONS = ['ar', 'en', 'fr', 'hi', 'ur-pk', 'zh-hans'];
 /** An Arabic story and a published translation in each other edition. */
 function storyInEveryEdition(array $attributes = []): Article
 {
-    $source = publishableArticle(['status' => \App\Enums\ArticleStatus::Published, 'published_at' => now()->subDay(), 'locale' => 'ar', ...$attributes]);
+    $source = publishableArticle(['status' => ArticleStatus::Published, 'published_at' => now()->subDay(), 'locale' => 'ar', ...$attributes]);
     foreach (array_slice(EDITIONS, 1) as $locale) {
         Article::factory()->published()->create([
             'locale' => $locale,
@@ -110,8 +111,8 @@ it('orders stories published at the same moment identically in every edition', f
     // The originals in one order, their translations created in the other:
     // a row's own id then breaks the tie differently per edition.
     $at = now()->subDays(2)->startOfDay();
-    $first = publishableArticle(['status' => \App\Enums\ArticleStatus::Published, 'published_at' => $at, 'locale' => 'ar']);
-    $second = publishableArticle(['status' => \App\Enums\ArticleStatus::Published, 'published_at' => $at, 'locale' => 'ar']);
+    $first = publishableArticle(['status' => ArticleStatus::Published, 'published_at' => $at, 'locale' => 'ar']);
+    $second = publishableArticle(['status' => ArticleStatus::Published, 'published_at' => $at, 'locale' => 'ar']);
     foreach ([$second, $first] as $source) {
         Article::factory()->published()->create(['locale' => 'en', 'translation_group_id' => $source->translation_group_id,
             'source_article_id' => $source->id, 'translation_status' => TranslationStatus::OwnerAuthorized,

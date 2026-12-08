@@ -8,6 +8,8 @@ use App\Support\MediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
@@ -16,6 +18,7 @@ class HomepageLayout extends Model implements HasMedia
 {
     use HasFactory;
     use InteractsWithMedia;
+    use LogsActivity;
 
     protected $fillable = [
         'name',
@@ -63,10 +66,20 @@ class HomepageLayout extends Model implements HasMedia
      */
     public function backdrop(): ?Media
     {
-        $backdrops = $this->getMedia('backdrop');
-
+        /*
+         * The first one, not a random one.
+         *
+         * This is the LCP element of the busiest page on the site. Picking at
+         * random meant the single most important byte alternated between files
+         * whose delivered weight differs by about 80% at 900w, so half of all
+         * returning visitors got a cold cache on it and the LCP figure was
+         * unreproducible by construction — a number nobody could measure twice.
+         *
+         * Which backdrop runs is an editorial choice, so it belongs to the
+         * media collection's own order and to the editor who sets it.
+         */
         /** @var Media|null $media */
-        $media = $backdrops->isEmpty() ? null : $backdrops->random();
+        $media = $this->getMedia('backdrop')->first();
 
         return $media;
     }
@@ -81,5 +94,19 @@ class HomepageLayout extends Model implements HasMedia
         return $query->where('is_active', true)
             ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()));
+    }
+
+    /**
+     * Swapping the front page, or changing a section on it, decides what every
+     * reader sees first. It recorded nothing and nobody: the morph map carried
+     * a comment saying every activity-logged model must be mapped, and this
+     * model was mapped without being logged.
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'is_active', 'scheduled_for'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 }

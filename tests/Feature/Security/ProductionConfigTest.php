@@ -1,6 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use App\Providers\AppServiceProvider;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\URL;
 
 /*
  * The production defaults, observed rather than read: secure session cookies,
@@ -28,11 +31,11 @@ it('marks the session cookie secure in production unless told otherwise', functi
 
 it('generates HTTPS URLs in production', function (): void {
     app()->detectEnvironment(fn () => 'production');
-    (new \App\Providers\AppServiceProvider(app()))->boot();
+    (new AppServiceProvider(app()))->boot();
 
     expect(url('/ar'))->toStartWith('https://');
     app()->detectEnvironment(fn () => 'testing');
-    \Illuminate\Support\Facades\URL::forceScheme(null);
+    URL::forceScheme(null);
 });
 
 it('ships a production environment example with debug off and no secret in it', function (): void {
@@ -56,7 +59,7 @@ it('limits each reader separately behind a trusted proxy, and all of them togeth
     // TRUSTED_PROXIES=* (Cloudflare, origin firewalled to it): the limiter is
     // keyed on the forwarded client address, so one reader's burst does not
     // lock out another arriving through the same edge.
-    \Illuminate\Http\Middleware\TrustProxies::at('*');
+    TrustProxies::at('*');
     $this->app->instance('request', request());
 
     try {
@@ -69,6 +72,6 @@ it('limits each reader separately behind a trusted proxy, and all of them togeth
         $as('203.0.113.10')->assertStatus(429);
         $as('203.0.113.20')->assertOk();
     } finally {
-        \Illuminate\Http\Middleware\TrustProxies::flushState();
+        TrustProxies::flushState();
     }
 });

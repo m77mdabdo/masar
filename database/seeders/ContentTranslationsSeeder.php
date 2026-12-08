@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Actions\Articles\SyncArticleEntities;
+use App\Actions\Articles\SyncArticleTopics;
+use App\Actions\Articles\UpdateGateFailuresCount;
 use App\Actions\Translation\CreateTranslationDraft;
 use App\Enums\ArticleStatus;
 use App\Enums\TranslationStatus;
@@ -149,6 +152,25 @@ class ContentTranslationsSeeder extends Seeder
                     'translated_at' => now(),
                     'source_hash' => $content->hash($source),
                 ])->save();
+
+                /*
+                 * This is the one place outside TransitionArticleStatus that
+                 * writes `articles.status`, and the exemption is recorded in
+                 * that class too. Importing five editions of every story
+                 * through it would fire a publish event, a cache flush, a
+                 * search reindex and a newsletter queue entry per row.
+                 *
+                 * What the action would have done and this must therefore do
+                 * itself: stamp the gate count, which is otherwise NULL and
+                 * makes the row invisible to the blocked-by-gate queue, and
+                 * recount the entities and topics it now mentions, which is
+                 * what publication changes the truth of.
+                 */
+                app(UpdateGateFailuresCount::class)($draft);
+                app(SyncArticleEntities::class)->recountFor($draft);
+                app(SyncArticleTopics::class)->recount(
+                    $draft->topics()->pluck('topics.id')->map(fn ($id): int => (int) $id)->all(),
+                );
             });
         }
     }

@@ -10,7 +10,7 @@
         <news:news>
             <news:publication>
                 <news:name>{{ setting('identity.site_name') }}</news:name>
-                <news:language>{{ $article->locale }}</news:language>
+                <news:language>{{ \App\Support\Locales::newsLanguage($article->locale) }}</news:language>
             </news:publication>
             <news:publication_date>{{ $article->published_at?->toAtomString() }}</news:publication_date>
             <news:title>{{ $article->title }}</news:title>

@@ -28,6 +28,7 @@ class FeedController
     {
         $articles = PublishedArticlesQuery::make()
             ->forLocale($locale)
+            ->indexable()
             ->latest()
             ->limit(50)
             ->get();

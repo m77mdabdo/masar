@@ -95,6 +95,51 @@ let a later reader assume the inbox watches the regulators.
 Owner is approaching SPA and Tadawul directly about access rather than scraping
 around them.
 
+## Pint has never been run across the repository — resolved 2026-12-08
+
+The engineering rules list "Pint reports 0 issues" as part of the definition of
+done. The first CI run put that to the test: `vendor/bin/pint --test` fails on
+28 test files, every one of them predating any change in this branch, mostly on
+`fully_qualified_strict_types` and `ordered_imports`.
+
+So the gate was never met and nobody knew, because nothing ran it. CI now checks
+only the files a branch touches, which holds new work to the standard without
+reporting a backlog as if it were a regression.
+
+**Done.** The scoped gate turned out to be worse than either alternative: it
+held a branch to the standard for files it had merely added a line to, so the
+audit branch inherited 23 issues in code it did not write, while the rest of
+the tree stayed unformatted and unreported.
+
+So the CI step now runs Pint over the whole tree in fix mode, fails while any
+PHP file is unformatted, and uploads the diff — the patch is the commit that
+clears it. The one-off formatting commit it produced changes nothing but
+whitespace, import order and fully-qualified names, and is kept separate from
+every change around it.
+
+## Article revision history — written, not readable
+
+`CreateArticleRevision` has run before every article save since the CMS was
+built, and the snapshot it stores is sound: title, subtitle, summary, the four
+questions, the body and the blocks. Nothing in the panel can read one.
+
+There is no revision resource, no relation manager, no page, no action and no
+route. `ArticleRevision` is referenced by the writer, by the model relation and
+by the demo purge command, and by nothing else. The comment at the write site
+said "so a bad edit is recoverable", which was a promise the panel could not
+keep; it now says what is actually true and points here.
+
+Kept rather than removed, because the snapshot is the only record of what a
+story said before an edit, and it costs one row per real change — a dirty check
+was added at the same time, so a no-op save no longer writes a full copy.
+
+To finish it: a read-only relation manager on the article Edit page listing
+revisions by date and author, a diff view against the current record, and a
+restore action authorised by `ArticlePolicy::update` that writes its own
+revision first. The restore is the part that needs care — restoring the body
+without the blocks, or past a status change, would be a worse outcome than the
+bad edit.
+
 ## Meilisearch
 
 `SearchArticlesQuery` folds Arabic on both sides and runs a LIKE query. The swap

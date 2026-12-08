@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Actions\Articles\EvaluatePublishGate;
+use App\Enums\ArticleStatus;
 use App\Enums\TranslationStatus;
 use App\Models\Article;
 use App\Models\HomepageLayout;
+use App\Models\User;
 use App\Support\EntityUrl;
+use App\Support\Locales;
 use App\Support\TranslatableContent;
+use Database\Factories\Support\ArabicContent;
 use Database\Seeders\ContentTranslationsSeeder;
+use Illuminate\Database\Eloquent\MissingAttributeException;
 
 /*
  * The demo content in every edition (owner's directive, 2026-10-29): a
@@ -30,7 +36,7 @@ function englishFor(Article $source, array $drop = []): array
 
 function originalStory(): Article
 {
-    $a = publishableArticle(['status' => \App\Enums\ArticleStatus::Published, 'published_at' => now()->subDay(), 'locale' => 'ar']);
+    $a = publishableArticle(['status' => ArticleStatus::Published, 'published_at' => now()->subDay(), 'locale' => 'ar']);
     $a->blocks()->create(['type' => 'paragraph', 'data' => ['text' => 'نمت الإيرادات 30% وفق Aramco.'], 'sort_order' => 1]);
 
     return $a->fresh('blocks');
@@ -44,7 +50,7 @@ it('publishes a complete translation as owner_authorized, with every segment in 
 
     expect($en->translation_status)->toBe(TranslationStatus::OwnerAuthorized)
         ->and($en->translation_reviewed_by_id)->toBeNull()
-        ->and($en->status)->toBe(\App\Enums\ArticleStatus::Published)
+        ->and($en->status)->toBe(ArticleStatus::Published)
         ->and($en->fact_checked_at?->equalTo($source->fact_checked_at))->toBeTrue()
         ->and(preg_match('/\p{Arabic}/u', implode(' ', app(TranslatableContent::class)->segments($en->fresh('blocks')))))->toBe(0)
         ->and($en->isPublishable())->toBe([]);
@@ -55,7 +61,7 @@ it('publishes a complete translation as owner_authorized, with every segment in 
 
     // Without the owner's ruling, the gate admits only reviewed translations.
     config()->set('masar.translation.owner_authorized_publication', false);
-    expect(array_column(app(\App\Actions\Articles\EvaluatePublishGate::class)->detailed($en), 'rule'))->toContain('translation_review');
+    expect(array_column(app(EvaluatePublishGate::class)->detailed($en), 'rule'))->toContain('translation_review');
 });
 
 it('publishes nothing for a story whose dictionary is incomplete, and reports it', function (): void {
@@ -81,7 +87,7 @@ it('adds nothing on a second run and never replaces a translation that exists', 
 it('serves the translated story with no Arabic outside the brand and the switcher', function (): void {
     $source = originalStory();
     $source->author->forceFill(['name' => 'كاتب', 'name_translations' => ['en' => 'Staff writer']])->save();
-    $checker = \App\Models\User::factory()->create(['name' => 'مدقق معلومات', 'name_translations' => ['en' => 'Fact-checker']]);
+    $checker = User::factory()->create(['name' => 'مدقق معلومات', 'name_translations' => ['en' => 'Fact-checker']]);
     // A sponsor is disclosed in the reader's language; the checker's name sits in the source list.
     $source->forceFill(['is_sponsored' => true, 'sponsor_name' => 'مجموعة الأفق القابضة', 'fact_checker_id' => $checker->id])->save();
     $source->category->translations()->updateOrCreate(['locale' => 'en'], ['name' => 'Markets']);
@@ -138,12 +144,12 @@ function arabicOutsideMarkedElements(string $html): array
 }
 
 it('refuses a byline read from a load that left the translations out', function (): void {
-    $user = \App\Models\User::factory()->create(['name' => 'كاتب', 'name_translations' => ['en' => 'Writer']]);
+    $user = User::factory()->create(['name' => 'كاتب', 'name_translations' => ['en' => 'Writer']]);
     app()->setLocale('en');
 
-    expect(\App\Models\User::query()->select(['id', 'name', 'name_translations'])->find($user->id)->display_name)->toBe('Writer');
-    expect(fn () => \App\Models\User::query()->select(['id', 'name'])->find($user->id)->display_name)
-        ->toThrow(\Illuminate\Database\Eloquent\MissingAttributeException::class);
+    expect(User::query()->select(['id', 'name', 'name_translations'])->find($user->id)->display_name)->toBe('Writer');
+    expect(fn () => User::query()->select(['id', 'name'])->find($user->id)->display_name)
+        ->toThrow(MissingAttributeException::class);
 });
 
 it('has a translation in every edition for every string the demo factories can generate', function (): void {
@@ -152,8 +158,8 @@ it('has a translation in every edition for every string the demo factories can g
     // seed happened to draw left 45 of 83 stories untranslated on the next.
     // The closure is finite: every pool entry, every subject × predicate, and
     // every riyal figure the factory can produce.
-    $pools = new ReflectionClass(\Database\Factories\Support\ArabicContent::class);
-    $halves = [...\Database\Factories\Support\ArabicContent::HEADLINE_SUBJECTS, ...\Database\Factories\Support\ArabicContent::HEADLINE_PREDICATES];
+    $pools = new ReflectionClass(ArabicContent::class);
+    $halves = [...ArabicContent::HEADLINE_SUBJECTS, ...ArabicContent::HEADLINE_PREDICATES];
     $strings = [];
     foreach ($pools->getConstants() as $constant) {
         array_walk_recursive($constant, function ($value) use (&$strings, $halves): void {
@@ -162,8 +168,8 @@ it('has a translation in every edition for every string the demo factories can g
             }
         });
     }
-    foreach (\Database\Factories\Support\ArabicContent::HEADLINE_SUBJECTS as $subject) {
-        foreach (\Database\Factories\Support\ArabicContent::HEADLINE_PREDICATES as $predicate) {
+    foreach (ArabicContent::HEADLINE_SUBJECTS as $subject) {
+        foreach (ArabicContent::HEADLINE_PREDICATES as $predicate) {
             $strings[] = $subject.' '.$predicate;
         }
     }
@@ -171,8 +177,8 @@ it('has a translation in every edition for every string the demo factories can g
         $strings[] = $billions.' مليار ريال';
     }
 
-    foreach (\App\Support\Locales::codes() as $locale) {
-        if ($locale === \App\Support\Locales::default()) {
+    foreach (Locales::codes() as $locale) {
+        if ($locale === Locales::default()) {
             continue;
         }
         $dictionary = [];

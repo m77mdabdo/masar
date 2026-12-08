@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Rules\SafeImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
+use Symfony\Component\Finder\Finder;
 
 /*
  * Uploads are judged by their bytes, not their names, and are rebuilt from
@@ -75,15 +76,17 @@ it('refuses an image past the size or dimension limits', function (): void {
 
 it('guards every image upload field in the admin', function (): void {
     // A new upload field without the rule fails here, not in production.
-    $files = ['Resources/Articles/Schemas/ArticleBlocks.php', 'Resources/Articles/Schemas/ArticleForm.php',
-        'Resources/People/PersonResource.php', 'Resources/Companies/CompanyResource.php', 'Pages/ManageSettings.php'];
     $uploads = 0;
     $guarded = 0;
 
-    foreach (\Symfony\Component\Finder\Finder::create()->files()->in(app_path('Filament'))->name('*.php') as $file) {
+    foreach (Finder::create()->files()->in(app_path('Filament'))->name('*.php') as $file) {
         $src = $file->getContents();
         $uploads += preg_match_all('/FileUpload::make\(/', $src);
-        $guarded += substr_count($src, 'new \App\Rules\SafeImage');
+        // Imported or fully qualified, both are the same rule. This counted
+        // the fully-qualified spelling only, so the first Pint pass over the
+        // repository shortened every one of them and the count went to zero —
+        // a test of how the rule is written rather than whether it is there.
+        $guarded += preg_match_all('/new\s+(?:\\\\?App\\\\Rules\\\\)?SafeImage\b/', $src);
     }
 
     expect($uploads)->toBe(7)->and($guarded)->toBe($uploads);

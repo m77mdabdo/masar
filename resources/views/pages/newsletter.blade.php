@@ -4,6 +4,15 @@
 @endphp
 
 <x-layout.public :title="__('pages.newsletter.title')" :description="__('site.newsletter.band_body')">
+    {{-- Every page a reader can land on says where it sits. Only the
+         article, the author page and the editorial standards did. --}}
+    @push('schema')
+        <x-schema.breadcrumbs :items="[
+            ['name' => setting('identity.site_name'), 'url' => route('web.home', app()->getLocale(), true)],
+            ['name' => __('pages.newsletter.title'), 'url' => route('web.newsletter', $locale, true)],
+        ]" />
+    @endpush
+
     <x-ui.container class="py-10">
         <div class="mx-auto max-w-[760px]">
             <header class="mb-10 border-b border-line pb-6">

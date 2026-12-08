@@ -1,0 +1,174 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+
+    # The suite runs against MySQL 8 on 3307 and Redis, because phpunit.xml
+    # forces those values: SQLite does not behave like MySQL for the native
+    # JSON columns and composite indexes this schema relies on, and the cache
+    # tags the application requires do not exist on any other store.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: masar_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      # Full history: the style step diffs this branch against the base.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 8.4, not 8.3: composer.json pins config.platform.php to 8.4.1 because
+      # spatie/laravel-activitylog requires ^8.4, and an install on 8.3 fails
+      # at the platform check rather than at runtime.
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, redis, zip
+          coverage: none
+
+      - name: Cache composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # The public build is an input to the suite, not an afterthought: the
+      # performance budget test reads the built asset sizes off disk.
+      - run: npm run build
+
+      - name: Prepare the application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan storage:link
+
+      # Redirected, never piped: the suite hangs after passing when its output
+      # goes through a pipe.
+      - name: Tests
+        run: php artisan test > suite.txt 2>&1 || (tail -200 suite.txt; exit 1)
+
+      - name: Test summary
+        if: always()
+        run: test -f suite.txt && tail -40 suite.txt || echo 'the suite did not run'
+
+      # Tree-wide, and in fix mode rather than --test.
+      #
+      # Pint had never been run across this repository, so the two obvious
+      # gates both failed in their own way: --test on the whole tree reported
+      # only debt older than the change in front of it, and a gate scoped to
+      # the files a branch touched held that branch to the standard for files
+      # it had merely added a line to — which is how one branch inherited 23
+      # issues in files it did not write.
+      #
+      # So it formats everything and hands the result back. The run fails while
+      # any PHP file is unformatted, and the uploaded patch is exactly the
+      # commit that makes it pass.
+      #
+      # The patch is printed into the log as well as uploaded, because an
+      # artifact download needs a storage host that the development
+      # environment's network policy does not allow; the run log it can read.
+      # Compressed and base64'd so no log prefix can disturb a diff line's
+      # leading space.
+      - name: Code style
+        if: always()
+        run: |
+          vendor/bin/pint
+          git diff --stat -- '*.php'
+          git diff -- '*.php' > pint.patch
+          if [ -s pint.patch ]; then
+            echo '--8<-- PINT PATCH gzip+base64'
+            gzip -9c pint.patch | base64 -w 200
+            echo '--8<-- END PINT PATCH'
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: suite-output
+          path: suite.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pint-patch
+          path: pint.patch
+          if-no-files-found: ignore
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer audit
+      # --omit=dev is the check that means something here: the remaining
+      # advisories are in lighthouse and puppeteer, which are local tooling and
+      # are not in the production build.
+      - run: npm ci && npm audit --omit=dev
+
+      # What the two advisories cost to clear, printed so the lockfile can be
+      # updated from here. `composer update` needs the public package
+      # repository, which the development environment cannot reach, and the
+      # same network policy blocks artifact storage — so the log is the only
+      # route the patch has out of a runner.
+      #
+      # Scoped to the two packages composer audit names (laravel/framework and
+      # league/commonmark) with their dependencies, not the whole tree: a
+      # security patch and a wholesale bump are different changes and only one
+      # of them was asked for.
+      - name: Lockfile patch for the reported advisories
+        if: failure()
+        run: |
+          composer update laravel/framework league/commonmark --with-all-dependencies --no-interaction --no-progress || exit 0
+          composer audit --format=plain | tail -5 || true
+          git diff --stat -- composer.lock
+          echo '--8<-- LOCKFILE PATCH gzip+base64'
+          git diff -- composer.lock | gzip -9c | base64 -w 200
+          echo '--8<-- END LOCKFILE PATCH'

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Models\Company;
-use App\Queries\EntityProfileQuery;
 use App\Queries\EntityContentQuery;
+use App\Queries\EntityProfileQuery;
 use Illuminate\Contracts\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -30,7 +30,7 @@ class CompanyController
         // The aggregates a tag cannot produce. Assembled in a query object
         // rather than here — §3 keeps controllers thin and complex reads out
         // of them.
-        $profile = EntityProfileQuery::for($company);
+        $profile = EntityProfileQuery::for($company)->inLocale($locale);
 
         return view('pages.company', [
             'company' => $company,

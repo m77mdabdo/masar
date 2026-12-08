@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\Articles\TransitionArticleStatus;
 use App\Enums\ArticleStatus;
+use App\Models\Article;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -21,7 +22,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * what concealed this: it passed throughout, because the rule was right and
  * unreachable. Testing the rule is not testing the path.
  */
-function factCheckable(User $author): App\Models\Article
+function factCheckable(User $author): Article
 {
     return publishableArticle([
         'status' => ArticleStatus::FactCheck,

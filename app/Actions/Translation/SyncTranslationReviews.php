@@ -6,6 +6,7 @@ namespace App\Actions\Translation;
 
 use App\Enums\TranslationReviewStatus;
 use App\Models\TranslationReview;
+use App\Support\EditionTranslationLoader;
 use App\Support\Locales;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
@@ -30,7 +31,7 @@ final class SyncTranslationReviews
             // The edition's own groups and framework JSON, the admin panel's
             // catalogue, and the Filament keys we supply where the package
             // has none (filed under the package's code for ur-pk and zh-hans).
-            $vendor = \App\Support\EditionTranslationLoader::VENDOR[$locale] ?? $locale;
+            $vendor = EditionTranslationLoader::VENDOR[$locale] ?? $locale;
             $files = array_merge(
                 glob(lang_path("{$locale}/*.php")) ?: [],
                 array_values(array_filter([lang_path("{$locale}.json"), lang_path("admin/{$locale}.json")], 'is_file')),

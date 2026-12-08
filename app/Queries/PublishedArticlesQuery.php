@@ -50,6 +50,21 @@ class PublishedArticlesQuery
         return $this;
     }
 
+    /**
+     * Drop anything an editor has marked noindex.
+     *
+     * The flag is honoured by the page itself, so without this the article
+     * says "do not index me" while the sitemap, the news sitemap and the feed
+     * all submit it. A noindex URL in a sitemap is reported as an error, and
+     * an hreflang cluster pointing at one is discarded.
+     */
+    public function indexable(): self
+    {
+        $this->query->where('noindex', false);
+
+        return $this;
+    }
+
     public function inCategory(Category|int $category): self
     {
         $this->query->where(
@@ -65,6 +80,25 @@ class PublishedArticlesQuery
         $id = $topic instanceof Topic ? $topic->getKey() : $topic;
 
         $this->query->whereHas('topics', fn (Builder $q) => $q->whereKey($id));
+
+        return $this;
+    }
+
+    /**
+     * Articles mentioning any entity of a kind — a market, a company — by its
+     * morph-map key. The left prefix of the same (entity_type, entity_id,
+     * created_at) index serves this.
+     *
+     * A section page that names a subject has to filter on it. "Latest markets
+     * coverage" over an unfiltered list is a heading that describes something
+     * the query does not do.
+     */
+    public function mentioningAnyOf(string $morphKey): self
+    {
+        $this->query->whereHas(
+            'mentions',
+            fn (Builder $q) => $q->where('entity_type', $morphKey),
+        );
 
         return $this;
     }

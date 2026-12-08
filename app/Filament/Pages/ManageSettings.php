@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use App\Rules\SafeImage;
+use App\Support\Locales;
 use App\Support\Settings;
 use BackedEnum;
 use Filament\Forms\Components\DateTimePicker;
@@ -118,9 +120,9 @@ class ManageSettings extends Page implements HasSchemas
             ...self::perEdition('identity__tagline', __('الشعار النصي'), __('يظهر بجوار الشعار في الترويسة. ثلاثة أسطر قصيرة.')),
             ...self::perEdition('identity__descriptor', __('وصف التغطية'), __('يظهر في الشريط العلوي.')),
             ...self::perEdition('seo__description', __('الوصف الافتراضي لمحركات البحث'), __('يُستخدم حين لا تحدد الصفحة وصفها.')),
-            FileUpload::make('identity__logo_path')->label(__('الشعار'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new \App\Rules\SafeImage]),
-            FileUpload::make('identity__favicon_path')->label(__('أيقونة الموقع'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new \App\Rules\SafeImage]),
-            FileUpload::make('identity__og_image_path')->label(__('صورة المشاركة الافتراضية'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new \App\Rules\SafeImage])
+            FileUpload::make('identity__logo_path')->label(__('الشعار'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new SafeImage]),
+            FileUpload::make('identity__favicon_path')->label(__('أيقونة الموقع'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new SafeImage]),
+            FileUpload::make('identity__og_image_path')->label(__('صورة المشاركة الافتراضية'))->image()->disk('public')->directory('site')->maxSize((int) config('masar.media.max_upload_kb'))->acceptedFileTypes(config('masar.media.accepted'))->rules([new SafeImage])
                 ->helperText(__('تُستخدم عندما لا تحدد المادة صورتها الخاصة.')),
         ])->columns(2);
     }
@@ -302,10 +304,10 @@ class ManageSettings extends Page implements HasSchemas
     {
         return array_map(
             fn (string $code): TextInput => TextInput::make("{$field}.{$code}")
-                ->label($label.' — '.\App\Support\Locales::name($code))
-                ->helperText($code === \App\Support\Locales::default() ? $help : null)
-                ->extraInputAttributes(['lang' => \App\Support\Locales::tag($code), 'dir' => \App\Support\Locales::dir($code)]),
-            \App\Support\Locales::codes(),
+                ->label($label.' — '.Locales::name($code))
+                ->helperText($code === Locales::default() ? $help : null)
+                ->extraInputAttributes(['lang' => Locales::tag($code), 'dir' => Locales::dir($code)]),
+            Locales::codes(),
         );
     }
 

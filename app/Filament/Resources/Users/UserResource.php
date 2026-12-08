@@ -9,6 +9,7 @@ use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use BackedEnum;
+use Closure;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -23,6 +24,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use UnitEnum;
 
 class UserResource extends Resource
@@ -84,12 +86,37 @@ class UserResource extends Resource
                 ->helperText(__('اتركها فارغة لإنشاء كلمة مرور عشوائية ودعوة المستخدم عبر رابط استعادة.'))
                 ->visibleOn('create'),
 
+            /*
+             * The policy sees the record, never the payload, so the one thing
+             * it cannot stop is an account granting itself a role above its
+             * own. That is checked here instead. Validated rather than hidden
+             * from the options list: narrowing the options would make Filament
+             * sync a set that omits roles the actor cannot see, silently
+             * stripping them from the account being edited.
+             */
             Select::make('roles')
                 ->label(__('الأدوار'))
                 ->relationship('roles', 'name')
                 ->multiple()
                 ->preload()
                 ->required()
+                ->rules([
+                    fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        $actor = auth()->user();
+
+                        if ($actor?->hasRole('super_admin')) {
+                            return;
+                        }
+
+                        $granting = Role::query()
+                            ->whereIn('id', array_map('intval', (array) $value))
+                            ->pluck('name');
+
+                        if ($granting->contains('super_admin')) {
+                            $fail(__('لا يمكنك منح دور super_admin.'));
+                        }
+                    },
+                ])
                 ->helperText(__('الصلاحيات تأتي من الأدوار. لا تُمنح فرديًا.')),
         ])->columns(2);
     }

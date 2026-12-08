@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Lang;
 use Symfony\Component\Finder\Finder;
 
 /*
@@ -60,7 +61,7 @@ it('defines every translation key a public template asks for', function (): void
                 continue;
             }
 
-            if (! \Illuminate\Support\Facades\Lang::has($key, 'ar', false)) {
+            if (! Lang::has($key, 'ar', false)) {
                 $missing[] = $file->getRelativePathname().': '.$key;
             }
         }

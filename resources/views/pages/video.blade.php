@@ -8,6 +8,16 @@
 @endphp
 
 <x-layout.public :title="__('pages.video.title')" :description="__('pages.video.description')">
+    @php $locale = app()->getLocale(); @endphp
+    {{-- Every page a reader can land on says where it sits. Only the
+         article, the author page and the editorial standards did. --}}
+    @push('schema')
+        <x-schema.breadcrumbs :items="[
+            ['name' => setting('identity.site_name'), 'url' => route('web.home', app()->getLocale(), true)],
+            ['name' => __('pages.video.title'), 'url' => route('web.video.index', $locale, true)],
+        ]" />
+    @endpush
+
     <x-ui.container class="py-10">
         <header class="mb-8 border-b border-line pb-6">
             <h1 class="font-display text-3xl font-semibold text-g-950 sm:text-4xl">{{ __('pages.video.title') }}</h1>

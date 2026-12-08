@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * The queue outlives the database.
@@ -72,10 +73,10 @@ it('still flushes the caches an article appears on', function (): void {
 it('computes the tags while the article still exists', function (): void {
     $article = Article::factory()->create(['status' => ArticleStatus::Published]);
 
-    Illuminate\Support\Facades\Queue::fake();
+    Queue::fake();
     (new FlushArticleCaches)->handle(new ArticlePublished($article, User::factory()->create()));
 
-    Illuminate\Support\Facades\Queue::assertPushed(
+    Queue::assertPushed(
         FlushCacheTags::class,
         fn (FlushCacheTags $job): bool => in_array('homepage', $job->tags, true)
             && in_array('article:'.$article->getKey(), $job->tags, true)

@@ -8,9 +8,9 @@ use App\Enums\EntityRole;
 use App\Models\Article;
 use App\Models\Company;
 use App\Models\Person;
+use App\Support\PublishedContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use App\Support\PublishedContent;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -138,6 +138,22 @@ class SyncArticleEntities
      * command silently restored the inflated numbers this action had just
      * corrected.
      */
+    /**
+     * Rebuild the counters for just the entities this article mentions.
+     *
+     * Publication is the only event that changes the truth of a "published
+     * rows only" counter, and nothing recomputed them there: the counters were
+     * written when an article was created or saved in the form, and never
+     * again. So a story tagged while in `writing` and then published through
+     * the status action left every company it mentions understated — and
+     * ComposeHomepage filters the companies rail on `mentions_count > 0`, so a
+     * stale zero kept a company off the front page.
+     */
+    public function recountFor(Article $article): void
+    {
+        $this->recount($this->currentlyMentioned($article));
+    }
+
     public function recountAll(): int
     {
         // recount() takes [type => [ids]], the shape currentlyMentioned() builds.
