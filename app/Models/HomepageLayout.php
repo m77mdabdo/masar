@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Support\MediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -14,6 +16,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media as SpatieMedia;
 
 class HomepageLayout extends Model implements HasMedia
 {
+    use LogsActivity;
+
     use HasFactory;
     use InteractsWithMedia;
 
@@ -92,4 +96,19 @@ class HomepageLayout extends Model implements HasMedia
             ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
             ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', now()));
     }
+
+    /**
+     * Swapping the front page, or changing a section on it, decides what every
+     * reader sees first. It recorded nothing and nobody: the morph map carried
+     * a comment saying every activity-logged model must be mapped, and this
+     * model was mapped without being logged.
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['name', 'is_active', 'scheduled_for'])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
+    }
+
 }

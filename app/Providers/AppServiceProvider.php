@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Company;
 use App\Models\Country;
 use App\Models\HomepageLayout;
+use App\Models\HomepageSection;
 use App\Models\Industry;
 use App\Models\Market;
 use App\Models\MenuItem;
@@ -32,14 +33,20 @@ use App\Support\DemoContent;
 use App\Support\Settings;
 use App\View\Composers\NavigationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Contracts\Role as RoleContract;
+use Spatie\Permission\Events\RoleAttachedEvent;
+use Spatie\Permission\Events\RoleDetachedEvent;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -122,6 +129,9 @@ class AppServiceProvider extends ServiceProvider
             'setting' => Setting::class,
             'source' => Source::class,
             'homepage_layout' => HomepageLayout::class,
+            'homepage_section' => HomepageSection::class,
+            'role' => Role::class,
+            'permission' => Permission::class,
 
             // Spatie's activity log (causer) and permission tables store User
             // morphs, so it must be mapped or enforceMorphMap() will reject them.
@@ -135,6 +145,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->registerPolicies();
         $this->registerRateLimiters();
+        $this->recordPermissionChanges();
 
         // Audit entries written while demo content is seeded are demo too, so
         // masar:purge-demo can return the log to what it was before the seed.
@@ -197,6 +208,55 @@ class AppServiceProvider extends ServiceProvider
      * misreading, the subscriber list among them. Any model reachable from the
      * panel is listed here.
      */
+    /**
+     * Role and permission changes, in the audit log.
+     *
+     * Granting someone `article.publish` is the most consequential thing an
+     * administrator can do, and it left no trace at all: Spatie's Role and
+     * Permission are vendor models, so they cannot carry LogsActivity, and
+     * RoleResource writes nothing of its own. Attaching a role to a user is a
+     * pivot write, which no model trait would catch either — Spatie fires its
+     * own events for that, and they are what is listened to here.
+     */
+    private function recordPermissionChanges(): void
+    {
+        foreach ([Role::class, Permission::class] as $model) {
+            foreach (['created', 'updated', 'deleted'] as $event) {
+                $model::{$event}(function (Model $subject) use ($event): void {
+                    activity()
+                        ->performedOn($subject)
+                        ->causedBy(auth()->user())
+                        ->withProperties(['attributes' => $subject->getAttributes()])
+                        ->log($event);
+                });
+            }
+        }
+
+        /*
+         * `rolesOrIds` is `mixed` on purpose and the event's own docblock says
+         * a listener must inspect it: the HasRoles trait passes ids, but
+         * anything may dispatch it with Role models or a Collection. Flattened
+         * to names or ids here, so the audit entry holds a readable list
+         * rather than a serialised model.
+         */
+        $roleNames = static fn (mixed $rolesOrIds): array => collect($rolesOrIds)
+            ->map(static fn (mixed $role): string => $role instanceof RoleContract
+                ? (string) $role->name
+                : (string) $role)
+            ->values()
+            ->all();
+
+        Event::listen(RoleAttachedEvent::class, function (RoleAttachedEvent $event) use ($roleNames): void {
+            activity()->performedOn($event->model)->causedBy(auth()->user())
+                ->withProperties(['roles' => $roleNames($event->rolesOrIds)])->log('role.attached');
+        });
+
+        Event::listen(RoleDetachedEvent::class, function (RoleDetachedEvent $event) use ($roleNames): void {
+            activity()->performedOn($event->model)->causedBy(auth()->user())
+                ->withProperties(['roles' => $roleNames($event->rolesOrIds)])->log('role.detached');
+        });
+    }
+
     private function registerPolicies(): void
     {
         Gate::policy(Article::class, ArticlePolicy::class);
