@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Open a pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/security-update
           delete-branch: true
