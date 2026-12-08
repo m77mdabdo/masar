@@ -33,6 +33,7 @@ class RoleSeeder extends Seeder
         'article.translate',
         'article.translation.review',
         'translation.review',
+        'media.manage',
         'navigation.manage',
         'homepage.manage',
         'settings.manage',
@@ -53,7 +54,8 @@ class RoleSeeder extends Seeder
         'editor_in_chief' => [
             'article.view', 'article.create', 'article.update.own', 'article.update.any',
             'article.delete', 'article.transition', 'article.publish', 'article.factcheck',
-            'article.correct', 'article.seo', 'article.translate', 'article.translation.review', 'translation.review', 'navigation.manage', 'homepage.manage',
+            'article.correct', 'article.seo', 'article.translate', 'article.translation.review', 'translation.review',
+            'media.manage', 'navigation.manage', 'homepage.manage',
             'settings.manage', 'users.manage', 'intelligence.configure',
             'intelligence.triage', 'audit.view',
         ],
@@ -61,7 +63,7 @@ class RoleSeeder extends Seeder
         'editor' => [
             'article.view', 'article.create', 'article.update.own', 'article.update.any',
             'article.transition', 'article.publish', 'article.correct', 'article.seo', 'article.translate', 'article.translation.review',
-            'homepage.manage', 'intelligence.triage', 'audit.view',
+            'homepage.manage', 'media.manage', 'intelligence.triage', 'audit.view',
         ],
 
         'writer' => [
@@ -81,12 +83,14 @@ class RoleSeeder extends Seeder
             'article.view', 'article.update.any', 'article.transition', 'article.seo',
         ],
 
-        // These three are read-only panel users today. They had `media.manage`,
-        // which gated nothing anywhere in the codebase — there is no media
-        // library surface for it to gate — so the role editor offered a
-        // checkbox that granted no capability. Removed rather than left as a
-        // promise; a media library resource is in docs/DEFERRED.md and brings the
-        // permission back with something behind it.
+        // `media.manage` is back, 2026-12-08, with a library behind it:
+        // browse, re-credit, fix alt text, retire an image that nothing
+        // published uses. It was removed when it gated nothing — a checkbox
+        // that granted no capability — and the designer is the role that
+        // needed it.
+        //
+        // Social and video stay read-only: neither has a surface of its own
+        // yet, and a permission is granted when something behind it exists.
         'social' => [
             'article.view',
         ],
@@ -96,7 +100,7 @@ class RoleSeeder extends Seeder
         ],
 
         'designer' => [
-            'article.view',
+            'article.view', 'media.manage',
         ],
     ];
 

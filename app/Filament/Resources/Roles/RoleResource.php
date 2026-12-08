@@ -47,6 +47,7 @@ class RoleResource extends Resource
         'settings' => 'الإعدادات',
         'users' => 'المستخدمون',
         'roles' => 'الأدوار',
+        'media' => 'الوسائط',
         'intelligence' => 'الرصد',
         'audit' => 'سجل التدقيق',
     ];
@@ -138,6 +139,7 @@ class RoleResource extends Resource
             'article.factcheck' => __('تدقيق المعلومات'),
             'article.correct' => __('تسجيل تصحيح على مادة منشورة'),
             'article.seo' => __('تحسين محركات البحث'),
+            'media.manage' => __('مكتبة الوسائط: الاعتماد والنص البديل والسحب'),
             default => $permission,
         };
     }

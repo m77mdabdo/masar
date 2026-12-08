@@ -14,6 +14,7 @@ use App\Models\HomepageSection;
 use App\Models\Industry;
 use App\Models\Issue;
 use App\Models\Market;
+use App\Models\Media;
 use App\Models\MenuItem;
 use App\Models\Opportunity;
 use App\Models\Person;
@@ -24,6 +25,7 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Policies\ArticlePolicy;
 use App\Policies\IssuePolicy;
+use App\Policies\MediaPolicy;
 use App\Policies\MenuItemPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SettingPolicy;
@@ -290,6 +292,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Issue::class, IssuePolicy::class);
+        Gate::policy(Media::class, MediaPolicy::class);
 
         // The structured half of the content graph. One rule, one class.
         foreach ([

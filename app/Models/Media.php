@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ArticleStatus;
 use App\Exceptions\IllustrativeMediaRejected;
 use App\Models\Concerns\IsDemoContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -60,5 +61,32 @@ class Media extends BaseMedia
     public function scopeIllustrative(Builder $query): void
     {
         $query->where('is_illustrative', true);
+    }
+
+    /**
+     * Is the thing this image illustrates in front of readers right now?
+     *
+     * Asked by MediaPolicy before allowing a retire: removing an image from a
+     * published article or a live issue leaves a hole on a page, and nothing
+     * else in the panel would say why.
+     *
+     * Only the owners that can be published are named. An image owned by a
+     * company, a person or a homepage layout has no published state of its
+     * own — the layout's backdrop is page furniture, and the entity pages
+     * render whether or not it has a picture.
+     */
+    public function belongsToPublishedContent(): bool
+    {
+        $owner = $this->model;
+
+        if ($owner instanceof Article) {
+            return $owner->status === ArticleStatus::Published;
+        }
+
+        if ($owner instanceof Issue) {
+            return (bool) $owner->is_published;
+        }
+
+        return false;
     }
 }

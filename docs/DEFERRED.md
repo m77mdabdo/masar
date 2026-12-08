@@ -383,17 +383,39 @@ renders the component.
 
 `x-ads.slot` stays on the allow-list, with the ads ruling as its reason.
 
-## A media library surface
+## A media library surface — built 2026-12-08
 
 `media.manage` was a permission held by four roles and checked nowhere, because
 there is no media library resource — uploads happen inside the article form and
 are gated on editing the article. The permission is removed rather than left as
 a promise.
 
-When a media library does exist (browse, replace, re-credit, retire an image
-without opening every article that uses it), it brings `media.manage` back with
-something behind it, and social, video and designer stop being read-only panel
-users.
+**Built**, and `media.manage` is back with something behind it: the designer
+and the two editor roles hold it. Browse what we hold, see what each image
+illustrates, fix a credit or alt text without opening the article, and retire
+one.
+
+Two things it deliberately does not do:
+
+- **It creates nothing.** An image arrives attached to the thing it
+  illustrates, and a media row with no owner is a file nothing renders.
+- **It does not replace the bytes under a record.** That would change every
+  rendition and every page using the image at once; replacing a photograph is
+  an upload on the owning record.
+
+The useful filters are the operational ones: **no alt text** and **no credit**.
+The publish gate asks about an article's hero alt text and nothing else, so an
+inline image with none passes every check the project has — and this is the
+only place it can be found.
+
+Retiring is refused while the thing the image illustrates is published
+(`MediaPolicy::delete()` → `Media::belongsToPublishedContent()`): a published
+article's hero or a live issue's cover would leave a hole on a page, and nothing
+else in the panel would say why.
+
+Social and video stay read-only. Neither has a surface of its own yet, and a
+permission is granted when something behind it exists — which is the whole
+reason this entry was here.
 
 ## Footer links stored as literal URLs
 
