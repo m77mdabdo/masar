@@ -57,6 +57,25 @@ derived from each model's own casts and migration.
 
 ---
 
+## Deployment and capacity
+
+`.github/workflows/deploy.yml` exists and is **deliberately inert**: with no
+`DEPLOY_HOST` secret it says so and stops. It runs after CI passes on main,
+behind the `production` GitHub Environment — whose approval is also the owner's
+approval for the migrations `deploy/deploy.sh` runs — and it calls that script
+rather than reimplementing a second deploy in YAML. There is no automatic
+rollback, by decision: the script runs migrations, and re-deploying an older ref
+onto a schema that has moved is how a bad deploy becomes lost data.
+
+`docs/CAPACITY.md` records what the box is configured to allow and what has not
+been measured. The ceiling that follows from 20 PHP-FPM children is ~130
+requests a second at 150 ms, and the figure that actually decides capacity —
+the share Cloudflare answers without asking the origin — cannot be measured
+from here. `tests/load/public-site.js` is the k6 profile for measuring it on the
+first day there is a server.
+
+---
+
 ## Order
 
 Corrections first, because the page was making a claim. Then reports and issues,

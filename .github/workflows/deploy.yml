@@ -1,0 +1,158 @@
+name: Deploy
+
+# After CI passes on main, never beside it.
+#
+# `workflow_run` rather than `push`, because a deploy that races the suite is a
+# deploy that can ship a red commit. The run that triggered this one has
+# already finished and its conclusion is checked below.
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  # And by hand, for a rollback or a re-run of the same ref.
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to deploy (default: origin/main)'
+        required: false
+        default: 'origin/main'
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Production
+    runs-on: ubuntu-24.04
+
+    # The approval gate. Configure the `production` environment in the
+    # repository settings with required reviewers, and nothing reaches the
+    # server until a person approves it — which is also the owner's approval
+    # for the migrations the deploy script runs (docs/ENGINEERING.md §12).
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+
+    # A failed or cancelled CI run must not deploy. A manual dispatch has no
+    # triggering run, so it is allowed through on its own.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Is there a server yet?
+        id: configured
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo 'No DEPLOY_HOST secret: there is no server yet.'
+            echo 'This workflow is deliberately inert until the four open items'
+            echo 'in docs/PLAN.md — domain, VPS, email provider, Cloudflare —'
+            echo 'are settled and deploy/RUNBOOK.md has been followed once by hand.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+      - name: Reach the server
+        if: steps.configured.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          # Written by hand rather than through a marketplace action: a deploy
+          # key is the most dangerous secret this repository holds, and it is
+          # not handed to third-party code.
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+
+          # Pinned, not trusted on first use: StrictHostKeyChecking=no would
+          # make a man-in-the-middle indistinguishable from a reinstall.
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          [ -s ~/.ssh/known_hosts ] || { echo 'DEPLOY_KNOWN_HOSTS is empty; refusing to connect blind.'; exit 1; }
+
+          cat > ~/.ssh/config <<CONFIG
+          Host production
+            HostName $HOST
+            User ${USER:-deploy}
+            Port ${PORT:-22}
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CONFIG
+
+          ssh production 'echo "connected: $(hostname)"'
+
+      - name: What is running now
+        if: steps.configured.outputs.ready == 'true'
+        id: current
+        run: |
+          # Recorded before anything changes, so the rollback command below
+          # names a real commit rather than "the previous one".
+          sha=$(ssh production 'cd ${MASAR_APP_DIR:-/var/www/masar} && git rev-parse HEAD')
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Currently deployed: $sha"
+
+      - name: Deploy
+        if: steps.configured.outputs.ready == 'true'
+        env:
+          REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
+        run: |
+          # The server's own script, not a second deploy written in YAML.
+          # deploy/deploy.sh is fail-fast, idempotent, and does the eleven
+          # steps deploy/RUNBOOK.md documents — including why config is not
+          # cached. Two deploy paths that disagree is the failure this avoids.
+          ssh production "cd \${MASAR_APP_DIR:-/var/www/masar} && deploy/deploy.sh '$REF'"
+
+      - name: Health check
+        if: steps.configured.outputs.ready == 'true'
+        run: |
+          # deploy.sh ends with masar:smoke on the server. This is the outside
+          # view: the site as a reader reaches it, through Cloudflare.
+          url="${{ vars.PRODUCTION_URL }}"
+          [ -n "$url" ] || { echo 'PRODUCTION_URL variable is not set; skipping the external check.'; exit 0; }
+
+          for attempt in 1 2 3 4 5; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$url/ar" || echo 000)
+            echo "attempt $attempt: $code"
+            [ "$code" = '200' ] && exit 0
+            sleep 10
+          done
+
+          echo "The site did not answer 200 after five attempts."
+          exit 1
+
+      - name: If it failed
+        if: failure() && steps.configured.outputs.ready == 'true'
+        run: |
+          # No automatic rollback, and this is a decision rather than an
+          # omission: deploy.sh runs migrations, and re-deploying an older ref
+          # on top of a schema that has already moved is how a bad deploy
+          # becomes lost data. The previous commit is named here and the
+          # rollback is a person's call.
+          cat <<NOTE
+          Deploy failed. The site is on whatever deploy.sh last completed.
+
+          Previously deployed: ${{ steps.current.outputs.sha }}
+
+          To roll back, run this workflow with that ref — and check first
+          whether a migration ran, because rolling the code back does not roll
+          the schema back:
+
+              ssh production 'cd /var/www/masar && php artisan migrate:status | tail -20'
+
+          deploy/RUNBOOK.md has the restore procedure for the case where it did.
+          NOTE
+          exit 1
