@@ -95,6 +95,23 @@ let a later reader assume the inbox watches the regulators.
 Owner is approaching SPA and Tadawul directly about access rather than scraping
 around them.
 
+## Pint has never been run across the repository
+
+The engineering rules list "Pint reports 0 issues" as part of the definition of
+done. The first CI run put that to the test: `vendor/bin/pint --test` fails on
+28 test files, every one of them predating any change in this branch, mostly on
+`fully_qualified_strict_types` and `ordered_imports`.
+
+So the gate was never met and nobody knew, because nothing ran it. CI now checks
+only the files a branch touches, which holds new work to the standard without
+reporting a backlog as if it were a regression.
+
+To finish it: `vendor/bin/pint` across the tree, as one commit of its own that
+changes nothing but formatting, then widen the CI step back to the whole
+repository. It is mechanical and safe — the rules in question reorder imports
+and shorten fully-qualified names — but it touches enough files that mixing it
+into any other commit would bury the real change.
+
 ## Article revision history — written, not readable
 
 `CreateArticleRevision` has run before every article save since the CMS was

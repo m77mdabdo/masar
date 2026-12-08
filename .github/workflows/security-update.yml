@@ -1,0 +1,69 @@
+name: Security update
+
+# `composer update` needs the public package repository, which neither the
+# development machine's container nor this project's own tooling can reach.
+# It runs here instead, and the result arrives as a commit on its own branch
+# that CI then has to pass like any other.
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Packages to update (space separated; blank = all)'
+        required: false
+        default: 'laravel/framework'
+  schedule:
+    # Monday 04:17 UTC. Not on the hour: scheduled jobs queue there.
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, exif, gd, intl, mbstring, pdo_mysql, redis, zip
+          coverage: none
+
+      - name: Record the advisories before
+        run: composer install --prefer-dist --no-interaction --no-progress && (composer audit --format=plain > audit-before.txt 2>&1 || true) && tail -5 audit-before.txt
+
+      - name: Update
+        run: |
+          pkgs='${{ github.event.inputs.packages }}'
+          if [ -z "$pkgs" ]; then
+            composer update --with-all-dependencies --no-interaction --no-progress
+          else
+            composer update $pkgs --with-all-dependencies --no-interaction --no-progress
+          fi
+
+      - name: Record the advisories after
+        run: composer audit --format=plain > audit-after.txt 2>&1 || true; tail -5 audit-after.txt
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/security-update
+          delete-branch: true
+          commit-message: |
+            chore(deps): patch the advisories composer audit reports
+
+            Run by the security-update workflow, because `composer update`
+            needs the public package repository and the development
+            environment cannot reach it.
+          title: 'chore(deps): patch the advisories composer audit reports'
+          body: |
+            Opened by `.github/workflows/security-update.yml`.
+
+            `composer audit` before and after is attached to the run. Nothing
+            here is merged until CI passes on this branch like any other
+            change — a dependency bump is a change to the application, not an
+            exception to the gate.
+          add-paths: |
+            composer.lock
