@@ -53,6 +53,24 @@ return [
          | `storage:link` exposes; in production MEDIA_DISK=r2 and the same
          | records resolve to object storage with no code change.
          */
+        /*
+         * Report PDFs, and nothing else.
+         *
+         * Private, with no `url`: a PDF is not re-encoded on upload
+         * (App\Rules\SafeDocument), so the only route to its bytes is
+         * ReportController::download(), which serves it as an attachment with
+         * nosniff and a sandbox policy. On the `media` disk it would also sit
+         * at a public URL a browser would happily render, which is the one
+         * thing the download route exists to prevent.
+         */
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/documents'),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'media' => [
             'driver' => 'local',
             'root' => storage_path('app/public/media'),

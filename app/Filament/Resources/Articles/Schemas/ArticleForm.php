@@ -10,6 +10,7 @@ use App\Enums\ContentType;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Models\Article;
 use App\Models\Topic;
+use App\Rules\SafeDocument;
 use App\Rules\SafeImage;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Builder as BlockBuilder;
@@ -55,6 +56,7 @@ class ArticleForm
                         self::differentiationTab(),
                         self::entitiesTab(),
                         self::sourcesTab(),
+                        self::reportTab(),
                         self::seoTab(),
                         self::distributionTab(),
                     ]),
@@ -379,6 +381,57 @@ class ArticleForm
                     ->columns(2)
                     ->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * Only for a report, and only because a report is a document.
+     *
+     * The tab appears when `content_type` is set to report, which is why the
+     * content-type field is live: an editor who changes the type mid-edit gets
+     * the cover and the file without saving first. The publish gate asks for
+     * both — a report page leads with the cover and offers the download, so
+     * publishing without them promises a reader something that is not there.
+     */
+    private static function reportTab(): Tab
+    {
+        return Tab::make(__('التقرير'))
+            ->id('report')
+            ->icon(Heroicon::OutlinedDocumentArrowDown)
+            ->visible(fn (Get $get): bool => $get('content_type') === ContentType::Report->value)
+            ->schema([
+                SpatieMediaLibraryFileUpload::make('report_cover')
+                    ->label(__('غلاف التقرير'))
+                    ->collection('report_cover')
+                    ->image()
+                    ->imageEditor()
+                    ->maxSize((int) config('masar.media.max_upload_kb'))
+                    ->acceptedFileTypes(config('masar.media.accepted'))
+                    ->rules([new SafeImage])
+                    ->helperText(__('بورتريه — قائمة التقارير مبنية على الأغلفة.'))
+                    ->columnSpanFull(),
+
+                SpatieMediaLibraryFileUpload::make('report_file')
+                    ->label(__('ملف التقرير'))
+                    ->collection('report_file')
+                    ->maxSize((int) config('masar.media.max_document_kb'))
+                    ->acceptedFileTypes(config('masar.media.accepted_document'))
+                    ->rules([new SafeDocument])
+                    ->helperText(__('PDF فقط. لا يُعاد ترميزه — صدّره تقريرًا للقراءة فقط بلا سكربتات ولا ملفات مضمَّنة.'))
+                    ->columnSpanFull(),
+
+                TextInput::make('report_pages')
+                    ->label(__('عدد الصفحات'))
+                    ->numeric()
+                    ->minValue(1)
+                    ->maxValue(2000)
+                    ->extraInputAttributes(['dir' => 'ltr', 'class' => 'masar-ltr']),
+
+                TextInput::make('report_period')
+                    ->label(__('الفترة التي يغطيها'))
+                    ->maxLength(80)
+                    ->helperText(__('بكلمات هذه النسخة — «الربع الثالث 2026»، «2026».')),
+            ])
+            ->columns(2);
     }
 
     /**

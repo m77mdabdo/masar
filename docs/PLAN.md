@@ -17,7 +17,7 @@ Things a reader or an editor would expect and cannot find.
 | item | state | what finishing it means |
 |---|---|---|
 | **Corrections as a published mechanism** | **done 2026-12-08** | `corrections` written only by `RecordCorrection`, its own permission, material corrections above the story, the log at the foot of the policy page, eleven tests. |
-| **Reports as their own content type** | not built | `content_type = report` renders a report as an article: no cover, no download, no page shape of its own. 8 published rows fill the section honestly, which is why this is product work and not a broken promise. |
+| **Reports as their own content type** | **done 2026-12-08** | A page led by the cover, the period and the download; `/{locale}/reports` as the index; the file on a private disk served only as an attachment; the gate refusing a report without either. |
 | **Issues as real records** | not built | The issue page renders from featured topics. It reads correctly and fills, but an issue is not a thing in the schema, so nothing can carry an issue number, a cover, a date or a contents list. |
 | **Article revision history a person can read** | not built | The snapshots have been written before every save since the CMS was built and nothing in the panel can read one. The restore is the part that needs care: restoring a body without its blocks, or across a status change, is worse than the bad edit. |
 | **A media library surface** | not built | Browse, replace, re-credit, retire an image without opening every article that uses it. `media.manage` was removed rather than left as a promise, and comes back with this. |

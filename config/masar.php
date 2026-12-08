@@ -589,6 +589,10 @@ return [
         // App\Rules\SafeDocument knows how to check.
         'accepted_document' => ['application/pdf'],
 
+        // Private by default and separate from the image disk — see the
+        // `documents` disk in config/filesystems.php for why.
+        'document_disk' => env('MEDIA_DOCUMENT_DISK', 'documents'),
+
         // A report a reader downloads over mobile data. Past this it wants
         // splitting or compressing, not a bigger limit.
         'max_document_kb' => 20480,

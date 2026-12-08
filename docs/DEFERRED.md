@@ -33,15 +33,36 @@ insights, saudi, startups, stories, and the launch three are **saudi, business,
 insights**. Nothing to remove — recorded so nobody re-adds it from an old
 document.
 
-## Reports
+## Reports — built 2026-12-08
 
-`content_type = report` exists with 8 published articles, so the section fills.
-There is no separate report entity — no cover, no download, no distinct page
-shape. The section renders reports as articles, which is honest but is not the
-product a report should be.
+**Was:** `content_type = report` with 8 published articles, rendered by the
+article template. No cover, no download, no page shape of its own — honest, and
+not the product a report should be.
 
-**Not deferred because it cannot fill; deferred because the richer form is Day 7
-demo-content work.**
+**Now:** a report keeps its article URL and gets a page of its own, led by the
+cover, the period it covers, its length and the download. `/{locale}/reports`
+lists them by cover. The publish gate refuses a report with no file and no
+cover, because the page promises both.
+
+Three decisions, each recorded in docs/ENGINEERING.md §4:
+
+- **Three columns on `articles`, not a `report_details` table.** The deciding
+  reason is translation: every edition is its own article row, so
+  `report_period` is per-edition for free. A detail table would have needed its
+  own translation story for three columns used by one content type.
+- **The article URL stays.** Moving eight published reports to `/reports/{slug}`
+  would have meant two URLs for one document, redirects, and a canonical to keep
+  in step with them — for a path segment no reader reads.
+- **The file lives on a private disk** (`documents`), and the only route to its
+  bytes is the download controller, which serves it as an attachment with
+  `nosniff` and a sandbox policy. On the public media disk it would also sit at
+  a URL a browser would render, and `App\Rules\SafeDocument` does not sanitise a
+  PDF — it refuses one carrying known-active content, which is not the same
+  thing and is documented as not the same thing.
+
+**Still open:** production. The `documents` disk is local; an object-storage
+deployment needs a private bucket (or a second R2 disk) and `MEDIA_DOCUMENT_DISK`
+pointed at it. Nothing else about the feature changes.
 
 ## Issues
 
