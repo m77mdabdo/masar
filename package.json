@@ -10,7 +10,7 @@
         "@axe-core/cli": "^4.13.0",
         "@tailwindcss/vite": "^4.3.3",
         "axios": "^1.11.0",
-        "concurrently": "^9.0.1",
+        "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^2.0.0",
         "lighthouse": "^12.8.2",
         "puppeteer": "^24.43.1",
