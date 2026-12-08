@@ -235,10 +235,34 @@ class SmokeCheck extends Command
     private function checkMediaDisk(): void
     {
         $name = (string) config('media-library.disk_name');
-        $required = ['R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_ENDPOINT'];
+
+        /*
+         * Read through config, not env().
+         *
+         * This asked `env('R2_ACCESS_KEY_ID')` and the three beside it, which
+         * returns null once config is cached — so the one check whose job is
+         * to say whether the object store is configured would have reported it
+         * missing on a correctly configured server. It works today only
+         * because `config:cache` is deliberately off (deploy/RUNBOOK.md), which
+         * makes a health check depend on a deployment decision it does not
+         * name. Found by Larastan at level 0.
+         *
+         * The config keys are also the ones the disk itself reads, so this now
+         * checks the value the filesystem will use rather than the variable it
+         * came from.
+         */
+        $required = [
+            'R2_ACCESS_KEY_ID' => "filesystems.disks.{$name}.key",
+            'R2_SECRET_ACCESS_KEY' => "filesystems.disks.{$name}.secret",
+            'R2_BUCKET' => "filesystems.disks.{$name}.bucket",
+            'R2_ENDPOINT' => "filesystems.disks.{$name}.endpoint",
+        ];
 
         if ($name === 'r2') {
-            $missing = array_values(array_filter($required, fn (string $k): bool => blank(env($k))));
+            $missing = array_keys(array_filter(
+                $required,
+                static fn (string $key): bool => blank(config($key)),
+            ));
 
             if ($missing !== []) {
                 $this->check('media disk', false, 'MEDIA_DISK=r2 but missing: '.implode(', ', $missing));

@@ -195,40 +195,46 @@ jobs:
       - name: Install Larastan
         run: composer require --dev larastan/larastan --no-interaction --no-progress --no-scripts
 
-      - name: Count the errors at each level
+      - name: Write the configuration
         run: |
-          set +e
-          for level in 0 1 2 3 4 5 6; do
-            cat > phpstan.neon <<NEON
+          cat > phpstan.neon <<'NEON'
           includes:
               - vendor/larastan/larastan/extension.neon
           parameters:
-              level: $level
+              level: 2
               paths:
                   - app
                   - config
                   - database
                   - routes
           NEON
-            count=$(vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=json 2>/dev/null | php -r 'echo json_decode(stream_get_contents(STDIN), true)["totals"]["file_errors"] ?? "?";')
-            echo "level $level: $count errors"
-          done
 
-      - name: What level 0 actually says
+      - name: Level 1, in full
         run: |
           set +e
-          cat > phpstan.neon <<NEON
-          includes:
-              - vendor/larastan/larastan/extension.neon
-          parameters:
-              level: 0
-              paths:
-                  - app
-                  - config
-                  - database
-                  - routes
-          NEON
-          vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=table 2>&1 | head -120
+          sed -i 's/level: 2/level: 1/' phpstan.neon
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=table 2>&1 | head -60
+
+      - name: Level 2, grouped by what it found
+        run: |
+          set +e
+          sed -i 's/level: 1/level: 2/' phpstan.neon
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=json 2>/dev/null > level2.json
+          php -r '
+            $d = json_decode(file_get_contents("level2.json"), true);
+            $byId = [];
+            foreach ($d["files"] ?? [] as $file => $info) {
+              foreach ($info["messages"] as $m) {
+                $id = $m["identifier"] ?? "(none)";
+                $byId[$id][] = str_replace(getcwd()."/", "", $file).":".$m["line"]." ".$m["message"];
+              }
+            }
+            uasort($byId, fn ($a, $b) => count($b) <=> count($a));
+            foreach ($byId as $id => $rows) {
+              echo count($rows), "  ", $id, "\n";
+              foreach (array_slice($rows, 0, 3) as $row) { echo "      ", mb_substr($row, 0, 160), "\n"; }
+            }
+          '
 
       - name: The dependency patch
         if: always()
