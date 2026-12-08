@@ -37,6 +37,8 @@ until it changes.
 - **Saudi regulator coverage** — measured: no Saudi regulator publishes a machine-readable feed. It is a manual editorial function until one does, and the owner is approaching SPA and Tadawul directly rather than scraping around them.
 - **The legal pages' open questions** — operator's legal name and address, governing law, retention periods, the hosting and email providers, whether the measurement cookie needs consent. Each needs the owner's answer, not code.
 - **Domain, VPS, email provider, Cloudflare** — everything in deployment waits on these four.
+- **A private bucket for report PDFs.** The `documents` disk is local, which deviates from the locked "never store media on the app server" row for one collection and one reason: the media disk is public and an un-re-encoded PDF must not sit at a URL a browser will render. Production wants a private bucket with `MEDIA_DOCUMENT_DISK` pointed at it. Recorded in `docs/ENGINEERING.md` §2 as waiting on the owner's confirmation.
+- **The big story's backdrops at the stage's own shape.** The specification is written, with the pixel sizes and the share visible at each width (`docs/DEFERRED.md`). It needs three art-directed frames per backdrop at up to 3840px, which is photography or generated page furniture — not something to invent against the imagery rules.
 
 ## 3. Deliberately out of scope — do not build
 

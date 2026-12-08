@@ -47,13 +47,16 @@ it('is open to a designer and closed to a writer', function (): void {
 });
 
 it('lists what we hold, with what each image illustrates', function (): void {
-    $media = attachedImage();
+    // A short title on purpose: the column truncates at 60 characters, and the
+    // factory's Arabic headlines are sometimes longer than that — which is how
+    // this test passed on one run and failed on the next.
+    $media = attachedImage(['title' => 'تقرير قصير']);
 
     $this->actingAs(staff('designer'));
 
     livewire(ListMedia::class)
         ->assertCanSeeTableRecords([$media])
-        ->assertSee($media->model->title);
+        ->assertSee('تقرير قصير');
 });
 
 it('finds the images a reader using a screen reader cannot see', function (): void {
