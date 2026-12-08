@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Issue;
 use App\Models\Topic;
 use App\Support\DemoMode;
 use App\Support\EntityUrl;
@@ -82,12 +83,55 @@ class SitemapController
         $topics = Topic::query()->get();
         $entries = [];
 
-        $structural = [fn (string $l): string => route('web.home', $l, true)];
+        /*
+         * Every page that exists in every edition and may be indexed.
+         *
+         * The map carried the home page, the categories, the topics and the
+         * stories — and nothing else. So the opportunities index, the video
+         * index, the markets page, the whole editorial set (about, the team,
+         * the standards, the corrections log, contact, advertise, the
+         * newsletter) and the three legal pages were reachable only by a
+         * crawler following a link, and the two indexes added in December
+         * (reports, issues) would have joined them.
+         *
+         * `search` is absent on purpose: it renders noindex, and a noindex URL
+         * in a sitemap is reported as an error. So are the newsletter's
+         * confirm and unsubscribe pages, for the same reason.
+         */
+        $structural = array_map(
+            fn (string $name): callable => fn (string $l): string => route("web.{$name}", $l, true),
+            [
+                'home',
+                'markets',
+                'opportunities.index',
+                'reports.index',
+                'issues.index',
+                'video.index',
+                'about',
+                'team',
+                'editorial-standards',
+                'corrections',
+                'contact',
+                'advertise',
+                'newsletter',
+                'privacy',
+                'terms',
+                'cookies',
+            ],
+        );
+
         foreach ($categories as $category) {
             $structural[] = fn (string $l): string => $this->urls->for($category, $l, true);
         }
         foreach ($topics as $topic) {
             $structural[] = fn (string $l): string => $this->urls->for($topic, $l, true);
+        }
+
+        // Live issues. The same issue in every edition — one record, its own
+        // words per edition — so it belongs with the structural pages rather
+        // than with the stories.
+        foreach (Issue::query()->live()->pluck('slug') as $slug) {
+            $structural[] = fn (string $l): string => route('web.issue.show', [$l, $slug], true);
         }
 
         foreach ($structural as $page) {

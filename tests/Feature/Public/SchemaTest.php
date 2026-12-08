@@ -6,6 +6,7 @@ use App\Enums\ArticleStatus;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\HomepageLayout;
+use App\Models\Issue;
 use App\Support\DemoMode;
 use App\Support\Settings;
 
@@ -151,6 +152,39 @@ it('produces a valid sitemap', function (): void {
 
     expect(simplexml_load_string($xml))->not->toBeFalse()
         ->and($xml)->toContain('<urlset');
+});
+
+it('lists every indexable page a reader can land on, and no page that is not', function (): void {
+    /*
+     * The map carried the home page, the categories, the topics and the
+     * stories — and nothing else. Everything else on the site was reachable
+     * only by a crawler following a link: the opportunities index, the whole
+     * editorial set, the three legal pages.
+     *
+     * The companion to this is the breadcrumb sweep: a page a reader can land
+     * on says where it sits, and the sitemap says it exists.
+     */
+    schemaArticle();
+
+    $issue = Issue::factory()->live()->withWords()->create();
+
+    $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+    foreach ([
+        'web.home', 'web.markets', 'web.opportunities.index', 'web.reports.index',
+        'web.issues.index', 'web.video.index', 'web.about', 'web.team',
+        'web.editorial-standards', 'web.corrections', 'web.contact', 'web.advertise',
+        'web.newsletter', 'web.privacy', 'web.terms', 'web.cookies',
+    ] as $name) {
+        expect($xml)->toContain('<loc>'.route($name, 'ar', true).'</loc>', "missing from the sitemap: {$name}");
+    }
+
+    expect($xml)->toContain('<loc>'.route('web.issue.show', ['ar', $issue->slug], true).'</loc>');
+
+    // Search renders noindex, and a noindex URL in a sitemap is reported as an
+    // error. So are the newsletter's confirm and unsubscribe pages.
+    expect($xml)->not->toContain(route('web.search', 'ar', true))
+        ->not->toContain(route('web.newsletter.unsubscribe', 'ar', true));
 });
 
 it('produces a news sitemap limited to the last 48 hours', function (): void {

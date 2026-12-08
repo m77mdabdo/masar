@@ -449,14 +449,22 @@ Social and video stay read-only. Neither has a surface of its own yet, and a
 permission is granted when something behind it exists — which is the whole
 reason this entry was here.
 
-## Footer links stored as literal URLs
+## Footer links stored as literal URLs — checked since 2026-12-08
 
 The footer's «المنصة» column is a database menu whose items store `/ar/about`,
-`/ar/team`, `/ar/advertise` as literal strings rather than route names. Nothing
-checks them: change a route and the footer points at a 404 with no failure at
-build, test or request time — and no `route()` grep will ever show those pages
-as linked. Not broken today. Wants either a link checker in the decay check or a
-route-name column on the menu item.
+`/ar/team`, `/ar/advertise` as literal strings rather than route names. Change a
+route and the footer points at a 404 with no failure at build, test or request
+time — and no `route()` grep will ever show those pages as linked.
+
+**The checker is built** (`tests/Feature/Public/MenuLinksTest.php`), which is
+the cheaper of the two fixes this entry named and covers more: it walks every
+menu item carrying a relative URL, seeded or typed into the navigation manager,
+and fails on a 404. A second test proves it can fail, because a checker that
+only ever passes is indistinguishable from one that does not run.
+
+**The route-name column is still the better answer** and is still deferred: a
+checker tells you the link broke, where a route name means it cannot. Until
+then the links are watched rather than trusted.
 
 ## Big-story backdrops at the stage's own shape (specified 2026-10-28, Task 2.11)
 

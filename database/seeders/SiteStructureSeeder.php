@@ -185,6 +185,12 @@ class SiteStructureSeeder extends Seeder
             ['ar' => 'عن مسار', 'en' => 'About', 'url' => '/ar/about'],
             ['ar' => 'فريق التحرير', 'en' => 'Editorial team', 'url' => '/ar/team'],
             ['ar' => 'سياسة التصحيح', 'en' => 'Corrections policy', 'url' => '/ar/corrections'],
+            // Added 2026-12-08, when reports and issues became things rather
+            // than views: a page nothing links to is a page nobody reaches.
+            // An existing database needs these added in the navigation
+            // manager — this seeder is for a fresh install.
+            ['ar' => 'التقارير', 'en' => 'Reports', 'url' => '/ar/reports'],
+            ['ar' => 'الأعداد', 'en' => 'Issues', 'url' => '/ar/issues'],
             ['ar' => 'أعلن معنا', 'en' => 'Advertise', 'url' => '/ar/advertise'],
             ['ar' => 'اتصل بنا', 'en' => 'Contact', 'url' => '/ar/contact'],
         ];
