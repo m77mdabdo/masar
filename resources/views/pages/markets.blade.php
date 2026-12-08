@@ -1,4 +1,14 @@
 <x-layout.public :title="__('pages.markets.title')" :description="__('pages.markets.description')">
+    @php $locale = app()->getLocale(); @endphp
+    {{-- Every page a reader can land on says where it sits. Only the
+         article, the author page and the editorial standards did. --}}
+    @push('schema')
+        <x-schema.breadcrumbs :items="[
+            ['name' => setting('identity.site_name'), 'url' => route('web.home', app()->getLocale(), true)],
+            ['name' => __('pages.markets.title'), 'url' => route('web.markets', $locale, true)],
+        ]" />
+    @endpush
+
     <x-ui.container class="py-10">
         <header class="mb-10 border-b border-line pb-6">
             <h1 class="font-display text-3xl font-semibold text-g-950 sm:text-4xl">{{ __('pages.markets.title') }}</h1>

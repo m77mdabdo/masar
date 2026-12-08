@@ -18,6 +18,15 @@
     which a test compares with the cookies a real response sets.
 --}}
 <x-layout.public :title="__($p.'.title')" :description="__($p.'.description')">
+    {{-- Every page a reader can land on says where it sits. Only the
+         article, the author page and the editorial standards did. --}}
+    @push('schema')
+        <x-schema.breadcrumbs :items="[
+            ['name' => setting('identity.site_name'), 'url' => route('web.home', app()->getLocale(), true)],
+            ['name' => __($p.'.title'), 'url' => url()->current()],
+        ]" />
+    @endpush
+
     <x-ui.container class="py-10">
         <div class="mx-auto max-w-[760px]">
             <header class="mb-10 border-b border-line pb-6">

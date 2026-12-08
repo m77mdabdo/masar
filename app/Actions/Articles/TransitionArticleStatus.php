@@ -17,12 +17,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * The only place `articles.status` is ever written.
+ * The only place in the application that `articles.status` is written.
  *
- * Not a model mutator, not a Filament action, not a seeder. Every status change
- * is authorised, validated against the transition map, gated when it reaches
+ * Not a model mutator, not a Filament action. Every status change is
+ * authorised, validated against the transition map, gated when it reaches
  * `published`, audited and announced — and a path that bypasses this class
  * bypasses all five.
+ *
+ * One exemption, named rather than implied: `ContentTranslationsSeeder` writes
+ * the column directly, because importing five editions of every story through
+ * this class would fire a publish event, a cache flush, a search reindex and a
+ * newsletter queue entry per row. It is a local-only seeder, it is gated on
+ * `app()->environment('local')`, and it does by hand the two things this class
+ * would otherwise have done for it: the gate count and the counters. That is
+ * written down at the write site too, so neither side can drift into claiming
+ * something the other does not do.
+ *
+ * `grep -rn "status' =>" app/ database/` is how that list stays honest.
  */
 class TransitionArticleStatus
 {
