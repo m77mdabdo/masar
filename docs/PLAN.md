@@ -21,7 +21,7 @@ Things a reader or an editor would expect and cannot find.
 | **Issues as real records** | **done 2026-12-08** | `issues`, `issue_translations` and `issue_story`: a number, a date, a cover, an editor's letter in six editions, and the editor's own order and chapters. The pivot stores the story, not the row. |
 | **Article revision history a person can read** | **done 2026-12-08** | A relation manager listing every snapshot, a field-by-field diff, and a restore that snapshots what it replaces and never touches the workflow. |
 | **A media library surface** | not built | Browse, replace, re-credit, retire an image without opening every article that uses it. `media.manage` was removed rather than left as a promise, and comes back with this. |
-| **Entity-aware deduplication** | not built | The intelligence title stage uses SimHash over headlines and is weak by measurement, not suspicion. The replacement is named and the extractor exists (`EntityMatcher`). |
+| **Entity-aware deduplication** | **done 2026-12-08** | A veto on the title stage: two headlines naming disjoint known subjects are not one story. The threshold stays at 10, because the veto needs both sides to name something we hold. |
 | **Big-story backdrops at the stage's own shape** | specified, not built | The specification — three art-directed frames per backdrop, with the pixel sizes and the share visible at each width — is in `docs/DEFERRED.md`. |
 | **An orphan sweep that stays honest** | **done 2026-12-08** | `OrphanSweepTest` holds the other four categories as invariants. On its first run it found six dead Blade components, one of which was the only version reading the right column. |
 

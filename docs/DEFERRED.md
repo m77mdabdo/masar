@@ -112,18 +112,29 @@ Not built and **not scaffolded** — there is no `reader` guard in
 `config/auth.php`, contrary to what docs/ENGINEERING.md §2 claimed until an audit checked.
 When they are built, the guard is the first thing to add.
 
-## Entity-aware deduplication
+## Entity-aware deduplication — built 2026-12-08
 
 The intelligence title stage uses SimHash over headlines, and it is known-weak
 by measurement rather than suspicion: two different companies' results score 7
 apart while a genuine rewrite of the same story scores 20. No threshold
 separates the classes.
 
-**The replacement is named:** compare entities, so two headlines naming
-different companies cannot be duplicates however similar the sentence. The
-extractor exists (`App\Support\EntityMatcher`). Until then the threshold sits at
-10, the behaviour is flag-never-discard, and the URL stage carries the load —
-it produced 18 true positives on the first feed that republished articles.
+**Built.** `Deduper::differentSubjects()` vetoes a title match when both
+headlines name known entities and the sets are disjoint: أرامكو vs سابك at
+distance 7 — inside the threshold and closer than most genuine rewrites — is no
+longer a duplicate. `DedupTest` pins that pair, the rewrite about the same
+company that must still flag, and the unknown-subject pair that must still be
+judged by distance.
+
+**It vetoes, it never matches**, and the threshold stays at 10. The veto needs
+*both* headlines to name something this system already holds; EntityMatcher
+infers nothing, so most of the corpus is still judged by distance alone.
+Raising the threshold on the strength of the veto would let exactly those false
+positives back in, and would need a fresh measurement against headlines whose
+subjects we hold.
+
+A partial overlap is deliberately not a veto: a story about an acquisition
+names both companies, and the follow-up may name only one.
 
 Evidence and the three labelled pairs are in `config/masar.php`.
 

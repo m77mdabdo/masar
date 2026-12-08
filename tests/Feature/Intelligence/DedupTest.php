@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\DuplicateStage;
+use App\Models\Company;
 use App\Models\IntelligenceItem;
 use App\Models\Source;
 use App\Models\SourceItem;
@@ -299,4 +300,107 @@ it('flags rather than discards, which is what makes the overlap survivable', fun
         // Nothing was removed on the way to that answer.
         ->and(IntelligenceItem::query()->count())->toBe($before)
         ->and($match['stage']->isCertain())->toBeFalse();
+});
+
+it('does not call two companies’ results the same story, however close the sentences', function (): void {
+    /*
+     * The pair that defeated the title stage, and the reason the entity veto
+     * exists. «أرامكو تعلن نتائج الربع الثالث» and «سابك تعلن نتائج الربع
+     * الثالث» measure 7 — inside the threshold, and closer than most genuine
+     * rewrites — and they are two companies' results.
+     *
+     * No distance can express this. Comparing the subjects can.
+     */
+    $source = Source::factory()->create();
+    $urls = app(UrlNormaliser::class);
+    $simhash = app(SimHash::class);
+
+    $aramco = Company::factory()->create(['slug' => 'aramco']);
+    $aramco->translations()->create(['locale' => 'ar', 'name' => 'أرامكو']);
+
+    $sabic = Company::factory()->create(['slug' => 'sabic']);
+    $sabic->translations()->create(['locale' => 'ar', 'name' => 'سابك']);
+
+    $first = 'أرامكو تعلن نتائج الربع الثالث';
+    $second = 'سابك تعلن نتائج الربع الثالث';
+
+    // The distance really is inside the threshold: this is a veto, not a
+    // threshold change.
+    expect($simhash->distance($simhash($first), $simhash($second)))
+        ->toBeLessThanOrEqual((int) config('masar.intelligence.dedup.simhash_max_distance'));
+
+    storedItem($source, [
+        'raw_title' => $first,
+        'title_simhash' => $simhash($first),
+        'url' => 'https://example.test/aramco',
+        'url_hash' => $urls->hash('https://example.test/aramco'),
+    ]);
+
+    $match = app(Deduper::class)->find(candidate($source, [
+        'raw_title' => $second,
+        'title_simhash' => $simhash($second),
+        'url' => 'https://example.test/sabic',
+        'url_hash' => $urls->hash('https://example.test/sabic'),
+    ]));
+
+    expect($match)->toBeNull();
+});
+
+it('still flags a rewrite about the same company', function (): void {
+    // The veto must not swallow the stage it guards: same subject, close
+    // sentence, still a flag.
+    $source = Source::factory()->create();
+    $urls = app(UrlNormaliser::class);
+    $simhash = app(SimHash::class);
+
+    $aramco = Company::factory()->create(['slug' => 'aramco']);
+    $aramco->translations()->create(['locale' => 'ar', 'name' => 'أرامكو']);
+
+    $original = 'أرامكو تعلن نتائج الربع الثالث';
+    $rewrite = 'عاجل: أرامكو تعلن نتائج الربع الثالث';
+
+    $existing = storedItem($source, [
+        'raw_title' => $original,
+        'title_simhash' => $simhash($original),
+        'url' => 'https://example.test/original',
+        'url_hash' => $urls->hash('https://example.test/original'),
+    ]);
+
+    $match = app(Deduper::class)->find(candidate($source, [
+        'raw_title' => $rewrite,
+        'title_simhash' => $simhash($rewrite),
+        'url' => 'https://example.test/rewrite',
+        'url_hash' => $urls->hash('https://example.test/rewrite'),
+    ]));
+
+    expect($match['stage'])->toBe(DuplicateStage::Title)
+        ->and($match['item']->id)->toBe($existing->id);
+});
+
+it('leaves a pair naming no known entity to the distance, as before', function (): void {
+    // The veto applies only when both sides name something this system holds.
+    // EntityMatcher infers nothing, so an unknown subject must not become a
+    // reason to match or a reason not to.
+    $source = Source::factory()->create();
+    $urls = app(UrlNormaliser::class);
+    $simhash = app(SimHash::class);
+
+    $original = 'الهيئة تقر ضوابط جديدة لإدراج الشركات';
+    $rewrite = 'عاجل: الهيئة تقر ضوابط جديدة لإدراج الشركات';
+
+    $existing = storedItem($source, [
+        'raw_title' => $original,
+        'title_simhash' => $simhash($original),
+        'url' => 'https://example.test/a',
+        'url_hash' => $urls->hash('https://example.test/a'),
+    ]);
+
+    $match = app(Deduper::class)->find(candidate($source, [
+        'raw_title' => $rewrite,
+        'title_simhash' => $simhash($rewrite),
+        'url' => 'https://example.test/b',
+        'url_hash' => $urls->hash('https://example.test/b'),
+    ]));
+
+    expect($match['item']->id)->toBe($existing->id);
 });
