@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => 'Breadcrumb',
+    'corrections' => [
+        'heading' => 'Corrections',
+        'material_heading' => 'A material correction to this story',
+        'now' => 'It now says:',
+        'policy_link' => 'Our corrections policy and log',
+        'was' => 'It said:',
+    ],
     'expert' => 'Expert view',
     'explore' => 'Explore',
     'fact_checked' => 'Fact-checked',

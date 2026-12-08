@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => 'Fil d’Ariane',
+    'corrections' => [
+        'heading' => 'Corrections',
+        'material_heading' => 'Correction substantielle apportée à cet article',
+        'now' => 'On lit désormais :',
+        'policy_link' => 'Notre politique de correction et son journal',
+        'was' => 'On lisait :',
+    ],
     'expert' => 'L’avis d’un expert',
     'explore' => 'Explorer',
     'fact_checked' => 'Faits vérifiés',

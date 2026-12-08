@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Models\Correction;
 use App\Models\Person;
 use App\Support\SiteCookies;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Static editorial pages. Their copy lives in Blade rather than the database
@@ -29,9 +31,28 @@ class PageController
         return view('pages.editorial-standards');
     }
 
+    /**
+     * The policy, and under it the log.
+     *
+     * The log is the part that makes the policy credible: a page describing
+     * how we correct errors, with no list of the errors, asks a reader to
+     * take the description on trust. This edition's stories only, newest
+     * first — an edition lists its own content everywhere else on the site.
+     */
     public function corrections(): View
     {
-        return view('pages.corrections');
+        $locale = app()->getLocale();
+
+        return view('pages.corrections', [
+            'corrections' => Correction::query()
+                ->with(['article.category'])
+                ->whereHas(
+                    'article',
+                    fn (Builder $query) => $query->published()->where('locale', $locale),
+                )
+                ->latest('corrected_at')
+                ->paginate(20),
+        ]);
     }
 
     public function advertise(): View

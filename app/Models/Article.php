@@ -250,6 +250,16 @@ class Article extends Model implements HasMedia
         return $this->hasMany(ArticleRevision::class)->latest('created_at');
     }
 
+    /**
+     * What this story got wrong, newest first. Unlike a revision, a reader can
+     * see these — above the article when material, at the foot otherwise, and
+     * on the public corrections log.
+     */
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(Correction::class)->latest('corrected_at');
+    }
+
     public function topics(): BelongsToMany
     {
         return $this->belongsToMany(Topic::class, 'article_topic');

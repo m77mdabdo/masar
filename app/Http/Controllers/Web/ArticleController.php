@@ -31,6 +31,9 @@ class ArticleController
             ->with([
                 'category.translations', 'author', 'heroMedia', 'blocks',
                 'sources', 'topics.translations', 'factChecker', 'source.media',
+                // Both placements — above the piece and at its foot — read the
+                // same collection, so the page costs one query either way.
+                'corrections',
             ])
             ->first();
 

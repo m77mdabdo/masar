@@ -234,9 +234,9 @@ A full homepage needs 72 published articles; the layout's appetite is 70. Below
 that, sections under-fill. Recorded because it is a constraint on demo content,
 not a bug.
 
-## Corrections as a mechanism
+## Corrections as a mechanism — built 2026-12-08
 
-**Written as a promise, never built.** The corrections page described appending a
+**Was written as a promise and never built.** The corrections page described appending a
 correction line to the article carrying the old wording, the new wording and the
 date, and lifting a material correction to the top of the piece. None of it
 exists: no `corrections` table, no column on `articles`, no component, nothing
@@ -250,12 +250,27 @@ that could list what we got wrong. The partial substitute now in place is the
 last-updated date in the byline, which was already stored in
 `articles.updated_content_at` and surfaced only to crawlers.
 
-**What it needs:** a `corrections` table (article, what it said, what it says
-now, why, who, when, and whether it is material), a component at the top of the
-article for material corrections and the foot for the rest, a Filament action on
-the article that writes one instead of an editor retyping the body, and an index
-page listing every correction the publication has made. The index is the part
-that makes the rest credible.
+**Built, as specified.** `corrections` (article, what it said, what it says now,
+why, who, when, material or not), written only by `RecordCorrection` and only
+on a published story — correcting a draft is editing, and a log entry for a
+mistake no reader saw makes the log less honest, not more. Its own permission,
+`article.correct`: someone who may edit every word of a published story
+(`article.update.any`, which the SEO role carries) may not announce that the
+publication got it wrong. One component, two placements — above the piece when
+material, at its foot otherwise — and the log at the foot of the corrections
+page, paginated, this edition's stories only.
+
+Two things stayed out, each a decision rather than an omission:
+
+- **A correction belongs to one article row, so to one edition.** A factual
+  error corrected in Arabic is corrected again on each translation. That is
+  already true of the body text that carried the error, so nothing new is
+  asymmetric; a correction that fanned out across editions would be publishing
+  Arabic wording on an English page.
+- **Nothing is seeded, and the log starts empty.** An invented correction is an
+  invented admission of error. The surface is proved by
+  `tests/Feature/Public/CorrectionsTest.php` and by recording a real one from
+  the panel, not by demo rows.
 
 ## Orphaned policy methods
 

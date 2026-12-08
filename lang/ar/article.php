@@ -7,6 +7,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => 'مسار التنقل',
+    'corrections' => [
+        'heading' => 'تصحيحات',
+        'material_heading' => 'تصحيح جوهري لهذه المادة',
+        'now' => 'صار:',
+        'policy_link' => 'سياسة التصحيح وسجلها',
+        'was' => 'كان مكتوبًا:',
+    ],
     'expert' => 'رأي خبير',
     'explore' => 'استكشف',
     'fact_checked' => 'دُقّقت المعلومات',

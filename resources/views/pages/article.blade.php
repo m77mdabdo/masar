@@ -71,6 +71,10 @@
     <article>
         <x-article.hero :article="$article" :url="$canonical" :quote="$heroQuote" :sizes="$heroSizes" />
 
+        {{-- Above the summary, not below it: a reader who gets no further than
+             the 30-second box has still been told the story was wrong. --}}
+        <x-article.corrections :article="$article" :material="true" />
+
         <x-article.summary-box :points="$article->summary ?? []" />
 
         <x-ui.container class="mt-10">
@@ -211,6 +215,11 @@
                 </aside>
             </div>
         </x-ui.container>
+
+        {{-- The rest at the foot, full width like the band at the top rather
+             than tucked into the body column: a correction is the publication
+             speaking, not a paragraph of the story. --}}
+        <x-article.corrections :article="$article" class="mt-12" />
 
         @if ($related->isNotEmpty())
             <x-ui.container class="mt-16 border-t border-line pt-8">

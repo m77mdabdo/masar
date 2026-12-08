@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => 'ब्रेडक्रंब',
+    'corrections' => [
+        'heading' => 'सुधार',
+        'material_heading' => 'इस लेख में एक गंभीर सुधार',
+        'now' => 'अब लिखा है:',
+        'policy_link' => 'हमारी सुधार नीति और अभिलेख',
+        'was' => 'पहले लिखा था:',
+    ],
     'expert' => 'विशेषज्ञ की राय',
     'explore' => 'देखें',
     'fact_checked' => 'तथ्य-जाँच पूरी',

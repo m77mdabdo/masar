@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => 'راستہ',
+    'corrections' => [
+        'heading' => 'درستیاں',
+        'material_heading' => 'اس مضمون میں ایک بنیادی درستی',
+        'now' => 'اب لکھا ہے:',
+        'policy_link' => 'ہماری درستی پالیسی اور ریکارڈ',
+        'was' => 'پہلے لکھا تھا:',
+    ],
     'expert' => 'ماہر کی رائے',
     'explore' => 'دیکھیں',
     'fact_checked' => 'حقائق کی جانچ مکمل',

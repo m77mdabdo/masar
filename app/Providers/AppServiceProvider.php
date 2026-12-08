@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Company;
+use App\Models\Correction;
 use App\Models\Country;
 use App\Models\HomepageLayout;
 use App\Models\HomepageSection;
@@ -144,6 +145,7 @@ class AppServiceProvider extends ServiceProvider
             'homepage_section' => HomepageSection::class,
             'role' => Role::class,
             'permission' => Permission::class,
+            'correction' => Correction::class,
 
             // Spatie's activity log (causer) and permission tables store User
             // morphs, so it must be mapped or enforceMorphMap() will reject them.

@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 return [
     'breadcrumb' => '面包屑导航',
+    'corrections' => [
+        'heading' => '更正',
+        'material_heading' => '本报道的一处实质性更正',
+        'now' => '现为：',
+        'policy_link' => '更正政策与记录',
+        'was' => '原文：',
+    ],
     'expert' => '专家观点',
     'explore' => '探索',
     'fact_checked' => '已核实',

@@ -13,6 +13,7 @@ use App\Actions\Articles\SyncArticleTopics;
 use App\Actions\Articles\UpdateGateFailuresCount;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Articles\Support\ArticleTransitionActions;
+use App\Filament\Resources\Articles\Support\CorrectionActions;
 use App\Filament\Resources\Articles\Support\GateTabMap;
 use App\Filament\Resources\Articles\Support\TranslationActions;
 use App\Models\Article;
@@ -38,6 +39,7 @@ class EditArticle extends EditRecord
         return [
             ...ArticleTransitionActions::for($this->getRecord()),
             ...TranslationActions::for($this->getRecord()),
+            ...CorrectionActions::for($this->getRecord()),
             DeleteAction::make()->label(__('حذف')),
         ];
     }

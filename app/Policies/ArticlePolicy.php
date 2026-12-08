@@ -92,6 +92,20 @@ class ArticlePolicy
         return $user->can('article.seo');
     }
 
+    /**
+     * Record a correction against a published story.
+     *
+     * Its own permission rather than `article.update.any`: a correction is a
+     * public statement that the publication got something wrong, and an SEO
+     * specialist who may edit any article has no business making one. It is
+     * also the one editorial act whose subject is already in front of readers,
+     * which is why a writer's ownership of the piece buys nothing here.
+     */
+    public function correct(User $user, Article $article): bool
+    {
+        return $user->can('article.correct');
+    }
+
     /** Open, or re-run, a translation of this article in another edition. */
     public function translate(User $user, Article $article): bool
     {

@@ -136,6 +136,7 @@ class RoleResource extends Resource
             'article.transition' => __('نقل المادة في مسار التحرير'),
             'article.publish' => __('النشر (يتطلب تحققًا ثنائيًا)'),
             'article.factcheck' => __('تدقيق المعلومات'),
+            'article.correct' => __('تسجيل تصحيح على مادة منشورة'),
             'article.seo' => __('تحسين محركات البحث'),
             default => $permission,
         };
