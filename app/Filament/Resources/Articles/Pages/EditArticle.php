@@ -123,12 +123,11 @@ class EditArticle extends EditRecord
         /*
          * A snapshot before every meaningful update.
          *
-         * "So a bad edit is recoverable" is what this said, and it was not
-         * true: nothing in the panel can read a revision, view one or restore
-         * one. The snapshot is real and is worth keeping — it is the only
-         * record of what a story said before an edit — but the recovery it
-         * describes is a job, not a fact, and it is in docs/DEFERRED.md with
-         * what building it needs.
+         * "So a bad edit is recoverable" is what this said, and for a long
+         * while it was not true: nothing in the panel could read a revision,
+         * view one or restore one. It is true now — the Earlier versions table
+         * below this form lists them, shows what moved, and puts one back —
+         * which is the only reason the sentence is allowed to stand.
          *
          * Skipped when nothing editorial changed: there was no dirty check, so
          * opening a story and pressing save wrote a full JSON copy of it plus

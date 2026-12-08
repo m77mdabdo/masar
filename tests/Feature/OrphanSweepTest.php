@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Permission;
 
@@ -181,7 +182,7 @@ it('has a check for every permission the seeder grants', function (): void {
     /** @var array<string, string> permission => why nothing checks it */
     $exempt = [];
 
-    $this->seed(\Database\Seeders\RoleSeeder::class);
+    $this->seed(RoleSeeder::class);
 
     $orphans = [];
 

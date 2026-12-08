@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ArticleStatus;
 use App\Filament\Resources\Articles\Schemas\ArticleEntityFields;
 use App\Filament\Resources\Articles\Support\GateTabMap;
+use App\Support\RevisionDiff;
 use App\Filament\Resources\Roles\RoleResource;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Http\Middleware\SetAdminLocale;
@@ -46,6 +47,7 @@ const ADMIN_ARABIC_CONSTANTS = [
     'Filament/Resources/Roles/RoleResource.php',
     'Filament/Resources/Articles/Schemas/ArticleEntityFields.php',
     'Filament/Resources/Articles/Support/GateTabMap.php',
+    'Support/RevisionDiff.php', // the field labels in its FIELDS map, each presented through __()
     'Actions/Intelligence/CreateDraftFromIntelligenceItem.php', // the draft's own Arabic title
     'Support/AuditDescription.php', // the stored descriptions it recognises; each is presented through __()
 ];
@@ -111,6 +113,10 @@ it('holds every key the panel can use: wrapped literals, views and translated co
     }
     array_push($used, ...array_values((new ReflectionClass(RoleResource::class))->getConstant('AREAS')));
     array_push($used, ...array_column((new ReflectionClass(GateTabMap::class))->getConstant('MAP'), 'label'));
+    // The revision diff's field labels are a constant too, read through __()
+    // at render time. Without this the five editions fall back to Arabic in a
+    // panel that is otherwise fully translated — and nothing would say so.
+    array_push($used, ...array_values((new ReflectionClass(RevisionDiff::class))->getConstant('FIELDS')));
 
     expect(array_values(array_diff(array_unique($used), array_keys($catalogue))))->toBe([]);
 });
