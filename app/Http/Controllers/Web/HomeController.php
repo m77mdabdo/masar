@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Web;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\HomepageLayout;
+use App\Models\Issue;
 use App\Models\Opportunity;
 use App\Queries\ComposeHomepage;
+use App\Queries\IssueStoriesQuery;
 use App\Support\MarketFigures;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -26,7 +28,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class HomeController
 {
-    public function __invoke(string $locale, ComposeHomepage $compose): View
+    public function __invoke(string $locale, ComposeHomepage $compose, IssueStoriesQuery $issueStories): View
     {
         $layout = HomepageLayout::query()->active()->orderByDesc('id')->first()
             ?? HomepageLayout::query()->where('is_active', true)->first();
@@ -94,29 +96,34 @@ class HomeController
             ],
         );
 
+        // The newest published issue, and the stories its editor put in it.
+        // The band used to render whatever articles the section resolved, which
+        // meant the front page named a "special issue" that was not one.
+        $issue = Issue::query()->live()->with(['translations', 'media'])->orderByDesc('number')->first();
+        $stories = $issue === null ? collect() : $issueStories($issue, $locale);
+
         return view('pages.home', [
             'layout' => $layout,
             'sections' => $sections,
             // Every figure the page renders. No feed: an editor types them in
             // and they carry a date and a source, or they do not render.
             'figures' => app(MarketFigures::class),
-            'issueStats' => $this->issueStats($sections),
+            'issue' => $issue,
+            'issueCoverStory' => $stories->firstWhere('issue_is_cover', true) ?? $stories->first(),
+            'issueStats' => $this->issueStats($stories),
             ...$chrome,
         ]);
     }
 
     /**
-     * The four counts under the issue cover, counted from the issue itself.
+     * The four counts under the issue cover, counted from the issue's own
+     * stories — the ones an editor put in it, in this edition.
      *
-     * @param  Collection<int, array<string, mixed>>  $sections
+     * @param  Collection<int, Article>  $items
      * @return array<string, int>
      */
-    private function issueStats(Collection $sections): array
+    private function issueStats(Collection $items): array
     {
-        /** @var Collection<int, Article> $items */
-        $items = collect($sections->firstWhere('type', 'issue')['items'] ?? [])
-            ->filter(fn ($item): bool => $item instanceof Article);
-
         if ($items->isEmpty()) {
             return [];
         }

@@ -37,6 +37,13 @@ use UnitEnum;
  * audit entry through the Setting model and flushes the day-long cache
  * immediately — an owner who changes the site name and still sees the old one
  * will change it again and then report a bug.
+ *
+ * `$form` is declared because InteractsWithSchemas resolves it through
+ * __get(): the page defines form(Schema $schema) and the trait hands that
+ * schema back by name. Static analysis cannot see a dynamic property, and the
+ * annotation asserts only what the trait already does.
+ *
+ * @property-read Schema $form
  */
 class ManageSettings extends Page implements HasSchemas
 {

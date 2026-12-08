@@ -66,6 +66,8 @@ class Article extends Model implements HasMedia
         'business_impact',
         'opportunity',
         'key_numbers',
+        'report_pages',
+        'report_period',
         'hero_media_id',
         'hero_alt',
         'hero_credit',
@@ -98,6 +100,8 @@ class Article extends Model implements HasMedia
             'is_sponsored' => 'boolean',
             'noindex' => 'boolean',
             'views_count' => 'integer',
+            'report_pages' => 'integer',
+            'report_downloads' => 'integer',
             'gate_failures_count' => 'integer',
             'published_at' => 'datetime',
             'scheduled_for' => 'datetime',
@@ -223,11 +227,28 @@ class Article extends Model implements HasMedia
         $this->addMediaCollection('video_poster')
             ->singleFile()
             ->acceptsMimeTypes(config('masar.media.accepted'));
+
+        // A report's cover is a document cover, not a hero: portrait, read at
+        // card size on the reports index and at full width on its own page.
+        // Separate from `hero` because an article still needs a landscape hero
+        // for every card and listing on the site.
+        $this->addMediaCollection('report_cover')
+            ->singleFile()
+            ->acceptsMimeTypes(config('masar.media.accepted'));
+
+        // The report itself. PDF only, and nothing re-encodes it — see
+        // App\Rules\SafeDocument for what is and is not checked, and
+        // ReportDownloadController for why it is only ever served as an
+        // attachment.
+        $this->addMediaCollection('report_file')
+            ->singleFile()
+            ->useDisk((string) config('masar.media.document_disk'))
+            ->acceptsMimeTypes(config('masar.media.accepted_document'));
     }
 
     public function registerMediaConversions(?SpatieMedia $media = null): void
     {
-        MediaConversions::register($this, 'hero', 'inline', 'video_poster');
+        MediaConversions::register($this, 'hero', 'inline', 'video_poster', 'report_cover');
     }
 
     public function heroMedia(): BelongsTo
@@ -407,6 +428,36 @@ class Article extends Model implements HasMedia
     public function isPublishable(): array
     {
         return app(EvaluatePublishGate::class)($this);
+    }
+
+    /**
+     * A report is a document we publish, not a story about one.
+     *
+     * It reads as the content type it is, which is where every difference
+     * follows from: its own page shape, its own index, a cover, a file, and a
+     * gate that will not let it publish promising a download it does not have.
+     */
+    public function isReport(): bool
+    {
+        return $this->content_type === ContentType::Report;
+    }
+
+    /** The file a reader downloads, or null while there is none. */
+    public function reportFile(): ?Media
+    {
+        /** @var Media|null $media */
+        $media = $this->getMedia('report_file')->first();
+
+        return $media;
+    }
+
+    /** The cover, which the reports index and the report's own page lead with. */
+    public function reportCover(): ?Media
+    {
+        /** @var Media|null $media */
+        $media = $this->getMedia('report_cover')->first();
+
+        return $media;
     }
 
     public function getActivitylogOptions(): LogOptions

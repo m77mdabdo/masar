@@ -322,6 +322,23 @@ entity  (company | person | country | industry | market | topic)
 This is why `/ar/companies/aramco` can aggregate every piece of content that references
 Aramco across all content types with one query, instead of bespoke logic per type.
 
+### Reports (2026-12-08)
+A report is a document we publish, and it is an **article row of `content_type = report`** carrying three columns of its own — `report_pages`, `report_period`, `report_downloads` — plus two media collections, `report_cover` and `report_file`.
+
+- **Why not a `report_details` table.** Translation decides it: every edition is its own article row, so `report_period` is per-edition for free. A detail table would have needed its own translation story for three columns used by one content type.
+- **Why not its own URL.** A report keeps `/{locale}/{category}/{slug}` and is rendered there by `pages/report.blade.php`. Moving eight published reports to `/reports/{slug}` would have meant two URLs for one document, redirects for the old ones, and a canonical to keep in step with them — for a path segment no reader reads. `/{locale}/reports` is the index; `/{locale}/reports/{slug}/download` is the file.
+- **Why the file is on a private disk.** `documents`, not `media`: the only route to the bytes is `ReportController::download()`, which serves the file as an attachment with `nosniff` and `default-src 'none'; sandbox`. On the public media disk it would also sit at a URL a browser would render. **`App\Rules\SafeDocument` is not sanitisation** — a PDF is not re-encoded the way an image is, so the rule checks the magic bytes, the end marker, the size, and refuses a file carrying `/JavaScript`, `/JS`, `/Launch`, `/EmbeddedFile` or `/OpenAction`. Compression can hide those from a byte scan, which is exactly why the serving side is what protects a reader. Its docblock says so in as many words, because the name would otherwise imply a guarantee it does not give.
+- **The gate asks for both the file and the cover.** A report page leads with the cover and offers the download; publishing one without them promises a reader something that is not there.
+
+### Issues (2026-12-08)
+A numbered issue is a record: `issues` (number, slug, date, cover, published), `issue_translations` (name, description, the editor's letter) and `issue_story`.
+
+- **Structured data, not editorial content.** Issue 3 is issue 3 in every edition and only its words change, so it keeps one row and many translation rows — the rule below, applied.
+- **`issue_story` points at `translation_group_id`, not `article_id`.** Articles are one row per locale; a pivot on the row would have to list all six, and an issue built in Arabic would be empty in English. The group is the story, `App\Queries\IssueStoriesQuery` turns it into this edition's rows, and a story with no row in this edition is absent.
+- **Order and chapters belong to the issue, not the calendar or the taxonomy.** `sort_order` is the editor's sequence and `chapter` is free text per issue, because a magazine's sections are named for the issue they are in. One story per issue carries `is_cover`.
+- **Gated on `homepage.manage`** (`App\Policies\IssuePolicy`): composing an issue is the same act as composing the front page. Deliberately not `article.update.any`. A published issue cannot be deleted — unpublish it first, and the deletion then removes something nothing links to.
+- **The front-page band and the newsletter archive read the newest live issue and render nothing when there is none.** `HomepageSectionType::Issue` is therefore static: a package of articles resolved for that section would be a second, contradictory answer to what the current issue is.
+
 ### Translation strategy (mixed, deliberately)
 - **Editorial content** (articles, reports, videos): one row per locale, linked by `translation_group_id`.
   Reason: an English version of an Arabic story is rarely a literal translation — different headline,
@@ -658,6 +675,8 @@ A task is not complete until all of these are true:
 - [ ] Factories exist and produce realistic Arabic content (not `lorem ipsum`)
 - [ ] Feature tests cover the happy path and the main failure path
 - [ ] `php artisan test` passes
+- [ ] `vendor/bin/pint --test` reports nothing, across the whole tree (CI runs Pint in fix mode and hands back the patch)
+- [ ] `vendor/bin/phpstan analyse` passes at the level in `phpstan.neon` — level 1 since 2026-12-08, with what blocks level 2 measured and recorded there
 - [ ] No N+1 queries in any view you touched (check with Debugbar or `DB::listen`)
 - [ ] No secrets, no hardcoded credentials
 - [ ] RTL verified if UI was touched

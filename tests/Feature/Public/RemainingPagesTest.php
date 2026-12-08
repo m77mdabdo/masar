@@ -56,19 +56,25 @@ it('renders an author page with Person schema', function (): void {
         ->assertSee('knowsAbout', false);
 });
 
-it('renders an issue page for a featured topic', function (): void {
+it('renders a featured topic at its own URL, not as an issue', function (): void {
+    // An issue used to be a featured topic: /issues/{slug} resolved a Topic
+    // with is_featured and called the newest article its cover. Issues are
+    // records now (docs/ENGINEERING.md §4), and a topic keeps the page it
+    // always belonged on.
     $topic = Topic::factory()->featured()->create(['slug' => 'vision-2030']);
     $article = livePage();
     $article->topics()->attach($topic);
+    $topic->forceFill(['articles_count' => 1])->save();
 
-    $this->get('/ar/issues/vision-2030')
-        ->assertOk()
-        ->assertSee('ملف العدد', false);
+    $this->get('/ar/topics/vision-2030')->assertOk()->assertSee($article->title, false);
+    $this->get('/ar/issues/vision-2030')->assertNotFound();
 });
 
-it('404s an issue for a topic that is not featured', function (): void {
+it('404s an issue for a topic slug, featured or not', function (): void {
+    Topic::factory()->featured()->create(['slug' => 'featured-topic']);
     Topic::factory()->create(['slug' => 'ordinary', 'is_featured' => false]);
 
+    $this->get('/ar/issues/featured-topic')->assertNotFound();
     $this->get('/ar/issues/ordinary')->assertNotFound();
 });
 

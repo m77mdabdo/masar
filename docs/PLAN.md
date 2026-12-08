@@ -17,13 +17,13 @@ Things a reader or an editor would expect and cannot find.
 | item | state | what finishing it means |
 |---|---|---|
 | **Corrections as a published mechanism** | **done 2026-12-08** | `corrections` written only by `RecordCorrection`, its own permission, material corrections above the story, the log at the foot of the policy page, eleven tests. |
-| **Reports as their own content type** | not built | `content_type = report` renders a report as an article: no cover, no download, no page shape of its own. 8 published rows fill the section honestly, which is why this is product work and not a broken promise. |
-| **Issues as real records** | not built | The issue page renders from featured topics. It reads correctly and fills, but an issue is not a thing in the schema, so nothing can carry an issue number, a cover, a date or a contents list. |
-| **Article revision history a person can read** | not built | The snapshots have been written before every save since the CMS was built and nothing in the panel can read one. The restore is the part that needs care: restoring a body without its blocks, or across a status change, is worse than the bad edit. |
-| **A media library surface** | not built | Browse, replace, re-credit, retire an image without opening every article that uses it. `media.manage` was removed rather than left as a promise, and comes back with this. |
-| **Entity-aware deduplication** | not built | The intelligence title stage uses SimHash over headlines and is weak by measurement, not suspicion. The replacement is named and the extractor exists (`EntityMatcher`). |
+| **Reports as their own content type** | **done 2026-12-08** | A page led by the cover, the period and the download; `/{locale}/reports` as the index; the file on a private disk served only as an attachment; the gate refusing a report without either. |
+| **Issues as real records** | **done 2026-12-08** | `issues`, `issue_translations` and `issue_story`: a number, a date, a cover, an editor's letter in six editions, and the editor's own order and chapters. The pivot stores the story, not the row. |
+| **Article revision history a person can read** | **done 2026-12-08** | A relation manager listing every snapshot, a field-by-field diff, and a restore that snapshots what it replaces and never touches the workflow. |
+| **A media library surface** | **done 2026-12-08** | Browse, re-credit, fix alt text, retire — with `media.manage` back behind it. Retiring is refused while the page using the image is published. |
+| **Entity-aware deduplication** | **done 2026-12-08** | A veto on the title stage: two headlines naming disjoint known subjects are not one story. The threshold stays at 10, because the veto needs both sides to name something we hold. |
 | **Big-story backdrops at the stage's own shape** | specified, not built | The specification — three art-directed frames per backdrop, with the pixel sizes and the share visible at each width — is in `docs/DEFERRED.md`. |
-| **An orphan sweep that stays honest** | not built | One of eleven categories has a test behind it (`PanelAccessTest`). The other four found real orphans by hand-run greps and are guarded by nothing. |
+| **An orphan sweep that stays honest** | **done 2026-12-08** | `OrphanSweepTest` holds the other four categories as invariants. On its first run it found six dead Blade components, one of which was the only version reading the right column. |
 
 ## 2. Blocked on the real world — leave deferred
 
@@ -44,6 +44,16 @@ until it changes.
 - **Auto-publish anywhere in the intelligence pipeline.** Not built, no flag for it, no TODO for it. Trusted-source automation stops at a draft.
 - **Economy as a category.** Never existed in the code; a leftover from the earliest sitemap. Recorded so nobody re-adds it from an old document.
 - **A translation engine.** Owner's ruling: nothing is fetched from outside, so the provider seam has only the null driver and a translation is a person's work.
+
+---
+
+## Static analysis
+
+Larastan runs in CI at **level 1, clean**, since 2026-12-08. Level 0 found one
+real defect; level 2 is 118 errors and none of them is a defect — they are the
+model-annotation gap, measured and grouped in `phpstan.neon` and
+`docs/DEFERRED.md`. The way up is a `@property` pass over about 25 models,
+derived from each model's own casts and migration.
 
 ---
 

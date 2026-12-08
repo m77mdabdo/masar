@@ -8,6 +8,7 @@ use App\Enums\ArticleStatus;
 use App\Filament\Resources\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
+use App\Filament\Resources\Articles\RelationManagers\RevisionsRelationManager;
 use App\Filament\Resources\Articles\Schemas\ArticleForm;
 use App\Filament\Resources\Articles\Tables\ArticlesTable;
 use App\Models\Article;
@@ -94,6 +95,17 @@ class ArticleResource extends Resource
             $q->where('author_id', $user->getKey())
                 ->orWhereHas('coAuthors', fn (Builder $c) => $c->whereKey($user->getKey()));
         });
+    }
+
+    /**
+     * The snapshots, readable at last. CreateArticleRevision has written one
+     * before every save since the CMS was built and nothing could read it.
+     */
+    public static function getRelations(): array
+    {
+        return [
+            RevisionsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

@@ -606,7 +606,7 @@ any two is what makes it read flat. Enforced by test."
 | `article/rail-panel` | `title, id` | A bordered panel with a ruled heading, for the article's end rail. | `pages/article` |
 | `article/rail-story` | `article` | The rail's own card weight: 4.5 rem thumb, category + reading time on one line, headline. | `pages/article` |
 | `article/dark-card` | `media, eyebrow, title, body, href, cta, wordmark` | The rail's dark photo card, used for the newsletter promo. Mint and cream are correct here because `.card-scrim` guarantees a `g-950` ground. | `pages/article` |
-| `article/explore-card` | `category` | A `g-900` card with a mint eyebrow and the category name. **Unused** (I-13). | — |
+| ~~`article/explore-card`~~ | — | **Removed 2026-12-08** (I-13): no call site, and `article/dark-card` is the one the article page uses. |
 
 ### 4.4 Homepage sections (15)
 
@@ -650,8 +650,8 @@ from `ComposeHomepage`'s ordered output. All take `$section` (an array with `typ
 | `data/empty` | `label, tone` | The dashed-border labelled placeholder. "The honest state, not an edge case." | 3 home components |
 | `data/table` | `headers, caption` | Scrollable bordered table, `nums-tabular`, `text-start` headers, `divide-line` body. "Tables are the one thing allowed to scroll sideways, inside their own container — the page body never does." | `article/blocks` |
 | `data/sparkline` | — | See 4.5. | |
-| `data/stat` | `value, label, change` | A bordered stat card. **Unused** (I-13). | — |
-| `data/market-row` | `name, code, value, change` | A `<tr>` for a market table. **Unused** (I-13). | — |
+| ~~`data/stat`~~ | — | **Removed 2026-12-08** (I-13): no call site. The markets card leads with the name, not the figure, so it is a different card and not a copy of this one. |
+| ~~`data/market-row`~~ | — | **Removed 2026-12-08** (I-13): a row for a market table nothing renders; the markets page uses cards. |
 
 ### 4.7 Navigation and controls (7)
 
@@ -670,8 +670,8 @@ from `ComposeHomepage`'s ordered output. All take `$section` (an array with `typ
 | Component | Props | What it does | Used by |
 |---|---|---|---|
 | `entity/opportunity-card` | `opportunity` | Badge (potential) + tag (industry), headline, summary, deadline in `gold-ink` until it passes. | `pages/company`, `pages/opportunities` |
-| `entity/company-card` | `company` | Logo or monogram, name, industry, `ltr-isolate` ticker. **Unused** (I-13). | — |
-| `entity/person-card` | `person` | Photo or monogram, name, `<x-ui.bidi>` title. **Unused** (I-13). | — |
+| ~~`entity/company-card`~~ | — | **Removed 2026-12-08** (I-13): the companies rail and `related-companies` each have their own deliberate shape. |
+| `entity/person-card` | `person` | Photo or monogram, name, `<x-ui.bidi>` title. **In use since 2026-12-08**: `pages/team` renders it. | `pages/team:30` |
 
 ### 4.9 Forms and feedback
 
@@ -1288,7 +1288,7 @@ holds here — the component fits and is bypassed.
 | `article/card-rank` (`grid-cols-[1.875rem_1fr]`, numeral, headline) | `home/markets.blade.php:52–55` | `grid-cols-[1.625rem_1fr]`, unpadded numeral, `text-[0.85rem]` vs the component's `text-[0.85rem] font-medium` |
 | `article/card-row` / `article/rail-story` | `home/video.blade.php:21–42` | A 6.5 rem thumb row with a play glyph; otherwise the same structure, the same `border-b border-line py-… first:pt-0 last:border-0`, and `text-[0.82rem]` to match `rail-story` exactly |
 | `article/related-companies` (company cell: logo or typeset wordmark + industry) | `home/companies.blade.php:7–16` | `<b>` instead of `<span>`, `text-[0.78rem]` instead of `text-[0.8rem]`, `rounded-lg px-2 py-3.5` instead of `rounded-lg px-2 py-4`, `gap-1` instead of `gap-1.5` |
-| `entity/person-card` | `pages/team.blade.php:23–30` | No photo, no monogram, no `x-ui.bidi` — and `entity/person-card` is unused (I-13) |
+| ~~`entity/person-card`~~ | — | **Resolved 2026-12-08.** The team page now renders the component. Its hand-rolled card also read `role`, which is not a column on `person_translations` — the column is `title` — so no title had ever rendered on that page. The orphan sweep found it: the version that was right was the one nothing used. |
 
 The `home/companies` ÷ `related-companies` pair is the clearest: two files, two markups,
 two type sizes, same editorial rule ("a wordmark we typeset is ours; a scraped logo is

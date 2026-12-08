@@ -37,9 +37,7 @@ return [
         'week_opportunity' => 'L’opportunité de la semaine',
     ],
     'issue' => [
-        'all' => 'Tous les numéros',
         'read' => 'Lire le numéro',
-        'special' => 'Numéro numérique spécial',
         'watch_intro' => 'Voir l’introduction',
     ],
     'markets' => [

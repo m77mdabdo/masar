@@ -52,6 +52,7 @@ class EvaluatePublishGate
         $this->checkFactCheck($article, $gate, $failures);
         $this->checkWhyItMatters($article, $gate, $failures);
         $this->checkSponsorship($article, $gate, $failures);
+        $this->checkReport($article, $gate, $failures);
         $this->checkTranslation($article, $gate, $failures);
 
         return $failures;
@@ -179,6 +180,32 @@ class EvaluatePublishGate
 
         if ($article->is_sponsored && blank($article->sponsor_name)) {
             $failures[] = ['rule' => 'sponsor_name', 'message' => __('حدّد اسم الجهة الراعية؛ المحتوى المدفوع يجب أن يُفصح عنه للقارئ.')];
+        }
+    }
+
+    /**
+     * A report page leads with a cover and offers a download.
+     *
+     * Publishing one without the file promises a reader something that is not
+     * there, and the cover is what the reports index is made of — a report
+     * with neither is a story in a report's clothing, which is the arrangement
+     * this content type exists to end.
+     *
+     * @param  array<string, mixed>  $gate
+     * @param  array<int, array{rule: string, message: string}>  $failures
+     */
+    private function checkReport(Article $article, array $gate, array &$failures): void
+    {
+        if (! $article->isReport()) {
+            return;
+        }
+
+        if (($gate['require_report_file'] ?? true) && $article->reportFile() === null) {
+            $failures[] = ['rule' => 'report_file', 'message' => __('أرفِق ملف التقرير (PDF) — صفحة التقرير تعرض زر تحميل.')];
+        }
+
+        if (($gate['require_report_cover'] ?? true) && $article->reportCover() === null) {
+            $failures[] = ['rule' => 'report_cover', 'message' => __('أضف غلاف التقرير — قائمة التقارير مبنية على الأغلفة.')];
         }
     }
 

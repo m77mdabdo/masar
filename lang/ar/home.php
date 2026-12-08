@@ -40,9 +40,7 @@ return [
         'week_opportunity' => 'فرصة الأسبوع',
     ],
     'issue' => [
-        'all' => 'كل الأعداد',
         'read' => 'اقرأ العدد',
-        'special' => 'عدد رقمي خاص',
         'watch_intro' => 'شاهد المقدمة',
     ],
     'markets' => [

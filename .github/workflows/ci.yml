@@ -124,6 +124,14 @@ jobs:
             exit 1
           fi
 
+      # Larastan at the level docs/ENGINEERING.md records as reached. It is a
+      # gate, not a probe: new code is held to it, and raising the level is a
+      # measurement somebody takes on purpose (phpstan.neon says what blocks
+      # the next one).
+      - name: Static analysis
+        if: always()
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

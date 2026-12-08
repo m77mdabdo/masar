@@ -1,0 +1,38 @@
+# Larastan, at the level this codebase actually reaches.
+#
+# Level 1 is clean. Level 0 found one real defect on its first run — the media
+# smoke check read `env()` for the object-store credentials, which returns null
+# once config is cached, so the one check whose job is to say whether the store
+# is configured would have reported it missing on a correctly configured server.
+#
+# **Level 2 is 118 errors and not one of them is a defect.** They are the
+# annotation gap Laravel always has under static analysis, in four shapes:
+#
+#   64  property.notFound     $revision->snapshot, $block->data — a relation
+#                             returns Model, and Model has no such property
+#   32  method.nonObject      "Cannot call isPublishable() on string" — an enum
+#                             cast is invisible to the analyser, which sees the
+#                             column type
+#   16  method.notFound       withTrashed(), orderByLiveImportance() — scopes
+#                             and trait methods on a generic Builder
+#    5  property.nonObject    $status->value, for the same reason as above
+#
+# Reaching level 2 means a `@property` block on every model, derived from its
+# own casts() and its migration. That is mechanical and verifiable — and it is
+# ~25 models of churn, so it is recorded in docs/DEFERRED.md as its own pass
+# rather than mixed into a change that does something else.
+#
+# What this must not become: level 8 reached by asserting types nobody checked.
+# An annotation here is a statement about the code, and a wrong one is worse
+# than no analysis at all.
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 1
+
+    paths:
+        - app
+        - config
+        - database
+        - routes

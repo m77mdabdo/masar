@@ -128,6 +128,12 @@ return [
         // Paid placement must be disclosed to the reader, every time.
         'require_sponsor_name' => true,
 
+        // A report page offers a cover and a download. Publishing one without
+        // the file promises a reader something that is not there, and the
+        // cover is what the reports index is made of.
+        'require_report_file' => true,
+        'require_report_cover' => true,
+
         // A translated article publishes only once a person has reviewed it.
         // Machine output is a draft (docs/ENGINEERING.md §1: AI assists, a human approves).
         'require_translation_review' => true,
@@ -460,13 +466,24 @@ return [
             // tokens: SimHash weights by frequency, shared domain words
             // dominate, and the one word naming the subject barely moves a bit.
             //
-            // The replacement is an **entity-aware comparison**: two headlines
-            // naming different companies cannot be duplicates however similar
-            // the sentence, which is exactly what أرامكو vs سابك needs and what
-            // no distance threshold can express. The entity extractor already
-            // exists. Until then the URL stage carries the load — it produced
-            // 18 true positives on the first feed that republished articles —
-            // and this stage flags, never discards.
+            // **The entity veto is built (2026-12-08).** Two headlines naming
+            // known entities with no subject in common are not the same story,
+            // however close their sentences: أرامكو vs سابك at distance 7 is
+            // now vetoed, which is exactly what no threshold could express.
+            // See Deduper::differentSubjects().
+            //
+            // What it does not fix, and why this number stays at 10: the veto
+            // applies only when **both** headlines name something this system
+            // already holds. EntityMatcher infers nothing, so a pair naming an
+            // unknown company, a ministry or nothing at all is still judged by
+            // distance alone — which is most of the corpus. Raising the
+            // threshold on the strength of the veto would admit exactly those
+            // false positives back. It would need a fresh measurement with the
+            // veto in place, against headlines whose subjects we hold.
+            //
+            // The URL stage still carries the load — it produced 18 true
+            // positives on the first feed that republished articles — and this
+            // stage flags, never discards.
             //
             // DedupTest pins the measured overlap, including the pairs that
             // defeat it, so the next person does not re-derive a gap that is
@@ -577,6 +594,19 @@ return [
 
         // What a single clip may weigh before it stops being worth self-hosting.
         'max_video_kb' => 10240,
+
+        // Reports. PDF only: it is the one format that renders the same on
+        // every device without us shipping a viewer, and the only one
+        // App\Rules\SafeDocument knows how to check.
+        'accepted_document' => ['application/pdf'],
+
+        // Private by default and separate from the image disk — see the
+        // `documents` disk in config/filesystems.php for why.
+        'document_disk' => env('MEDIA_DOCUMENT_DISK', 'documents'),
+
+        // A report a reader downloads over mobile data. Past this it wants
+        // splitting or compressing, not a bigger limit.
+        'max_document_kb' => 20480,
     ],
 
 ];

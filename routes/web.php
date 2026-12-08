@@ -98,11 +98,18 @@ Route::middleware('locale')
         Route::get('/opportunities', [Web\OpportunityController::class, 'index'])->name('opportunities.index');
         Route::get('/opportunities/{slug}', [Web\OpportunityController::class, 'show'])->name('opportunity.show');
 
+        // Reports keep their article URL; this is the index and the download.
+        // Both before the catch-all, which would otherwise read /reports as a
+        // category slug.
+        Route::get('/reports', [Web\ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{slug}/download', [Web\ReportController::class, 'download'])->name('report.download');
+
         Route::get('/topics/{slug}', Web\TopicController::class)->name('topic.show');
         Route::get('/companies/{slug}', Web\CompanyController::class)->name('company.show');
         Route::get('/people/{slug}', Web\PersonController::class)->name('person.show');
         Route::get('/authors/{author}', Web\AuthorController::class)->name('author.show');
-        Route::get('/issues/{slug}', Web\IssueController::class)->name('issue.show');
+        Route::get('/issues', [Web\IssueController::class, 'index'])->name('issues.index');
+        Route::get('/issues/{slug}', [Web\IssueController::class, 'show'])->name('issue.show');
 
         // Catch-all last: a two-segment path is a category, three is an article.
         Route::get('/{category}', Web\CategoryController::class)->name('category.show');

@@ -33,21 +33,68 @@ insights, saudi, startups, stories, and the launch three are **saudi, business,
 insights**. Nothing to remove — recorded so nobody re-adds it from an old
 document.
 
-## Reports
+## Reports — built 2026-12-08
 
-`content_type = report` exists with 8 published articles, so the section fills.
-There is no separate report entity — no cover, no download, no distinct page
-shape. The section renders reports as articles, which is honest but is not the
-product a report should be.
+**Was:** `content_type = report` with 8 published articles, rendered by the
+article template. No cover, no download, no page shape of its own — honest, and
+not the product a report should be.
 
-**Not deferred because it cannot fill; deferred because the richer form is Day 7
-demo-content work.**
+**Now:** a report keeps its article URL and gets a page of its own, led by the
+cover, the period it covers, its length and the download. `/{locale}/reports`
+lists them by cover. The publish gate refuses a report with no file and no
+cover, because the page promises both.
 
-## Issues
+Three decisions, each recorded in docs/ENGINEERING.md §4:
 
-The issue page renders from featured topics rather than an issue record. It
-fills and it reads correctly, but an "issue" is not a first-class thing in the
-schema. Same reasoning as reports.
+- **Three columns on `articles`, not a `report_details` table.** The deciding
+  reason is translation: every edition is its own article row, so
+  `report_period` is per-edition for free. A detail table would have needed its
+  own translation story for three columns used by one content type.
+- **The article URL stays.** Moving eight published reports to `/reports/{slug}`
+  would have meant two URLs for one document, redirects, and a canonical to keep
+  in step with them — for a path segment no reader reads.
+- **The file lives on a private disk** (`documents`), and the only route to its
+  bytes is the download controller, which serves it as an attachment with
+  `nosniff` and a sandbox policy. On the public media disk it would also sit at
+  a URL a browser would render, and `App\Rules\SafeDocument` does not sanitise a
+  PDF — it refuses one carrying known-active content, which is not the same
+  thing and is documented as not the same thing.
+
+**Still open:** production. The `documents` disk is local; an object-storage
+deployment needs a private bucket (or a second R2 disk) and `MEDIA_DOCUMENT_DISK`
+pointed at it. Nothing else about the feature changes.
+
+## Issues — built 2026-12-08
+
+**Was:** `/issues/{slug}` resolved a featured `Topic`, took the newest article
+as the cover and grouped the rest by category as "chapters". It filled and it
+read correctly, and nothing on it could be decided: no number, no date, no cover
+of its own, no editor's letter, and an order that was whatever "newest first"
+produced.
+
+**Now:** `issues`, `issue_translations` and `issue_story`. An issue has a
+number, a slug, a date, a cover, an editor's letter in six editions, and an
+ordered set of stories grouped into chapters an editor names. `/issues` lists
+them; the front-page band and the newsletter archive read the newest live one,
+and render nothing when there is none.
+
+Three decisions:
+
+- **The pivot stores `translation_group_id`, not `article_id`.** Articles are
+  one row per locale, so a pivot on the row would have to list all six and an
+  issue built in Arabic would be empty in English. The group is the story; each
+  edition renders its own row, and a story with no row in this edition is
+  absent — the fallback policy everywhere else on the site.
+- **An issue is structured data, not editorial content** (docs/ENGINEERING.md
+  §4): issue 3 is issue 3 in every edition and only its words change, so it
+  keeps one row and many translation rows.
+- **Composing an issue is gated on `homepage.manage`, not
+  `article.update.any`.** It is the same act as composing the front page. An SEO
+  specialist may edit every word of a story and has no business deciding what
+  the magazine leads with.
+
+Featured topics kept their page at `/topics/{slug}`, where they always
+belonged.
 
 ## English content
 
@@ -65,18 +112,29 @@ Not built and **not scaffolded** — there is no `reader` guard in
 `config/auth.php`, contrary to what docs/ENGINEERING.md §2 claimed until an audit checked.
 When they are built, the guard is the first thing to add.
 
-## Entity-aware deduplication
+## Entity-aware deduplication — built 2026-12-08
 
 The intelligence title stage uses SimHash over headlines, and it is known-weak
 by measurement rather than suspicion: two different companies' results score 7
 apart while a genuine rewrite of the same story scores 20. No threshold
 separates the classes.
 
-**The replacement is named:** compare entities, so two headlines naming
-different companies cannot be duplicates however similar the sentence. The
-extractor exists (`App\Support\EntityMatcher`). Until then the threshold sits at
-10, the behaviour is flag-never-discard, and the URL stage carries the load —
-it produced 18 true positives on the first feed that republished articles.
+**Built.** `Deduper::differentSubjects()` vetoes a title match when both
+headlines name known entities and the sets are disjoint: أرامكو vs سابك at
+distance 7 — inside the threshold and closer than most genuine rewrites — is no
+longer a duplicate. `DedupTest` pins that pair, the rewrite about the same
+company that must still flag, and the unknown-subject pair that must still be
+judged by distance.
+
+**It vetoes, it never matches**, and the threshold stays at 10. The veto needs
+*both* headlines to name something this system already holds; EntityMatcher
+infers nothing, so most of the corpus is still judged by distance alone.
+Raising the threshold on the strength of the veto would let exactly those false
+positives back in, and would need a fresh measurement against headlines whose
+subjects we hold.
+
+A partial overlap is deliberately not a veto: a story about an acquisition
+names both companies, and the follow-up may name only one.
 
 Evidence and the three labelled pairs are in `config/masar.php`.
 
@@ -94,6 +152,38 @@ let a later reader assume the inbox watches the regulators.
 
 Owner is approaching SPA and Tadawul directly about access rather than scraping
 around them.
+
+## Larastan above level 1 — the annotation pass (2026-12-08)
+
+Larastan runs in CI at **level 1, clean**, and that is the gate. Level 0 found
+one real defect on its first run on this codebase: the media smoke check read
+`env('R2_ACCESS_KEY_ID')` and the three beside it, which returns null once
+config is cached — so the one check whose job is to say whether the object
+store is configured would have reported it missing on a correctly configured
+server. Fixed to read the config keys the disk itself reads.
+
+**Level 2 is 118 errors and not one of them is a defect.** Measured, grouped by
+what the analyser actually said:
+
+| count | identifier | what it is |
+|---|---|---|
+| 64 | `property.notFound` | `$revision->snapshot`, `$block->data` — a relation returns `Model`, and `Model` has no such property |
+| 32 | `method.nonObject` | "Cannot call `isPublishable()` on string" — an enum cast is invisible to the analyser, which sees the column type |
+| 16 | `method.notFound` | `withTrashed()`, `orderByLiveImportance()` — scopes and trait methods on a generic `Builder` |
+| 5 | `property.nonObject` | `$status->value`, for the same reason |
+
+Levels beyond: 157 at level 3, 288 at 4, 332 at 5, 576 at 6 — the same four
+shapes, multiplying.
+
+**What reaching level 2 needs:** a `@property` block on every model, derived
+from that model's own `casts()` and its migration, plus `@return` generics on
+the custom scopes. Mechanical and verifiable — each line is a statement the
+schema already makes — and about 25 models of churn, which is why it is its
+own pass rather than mixed into a change that does something else.
+
+**What it must not become:** level 8 reached by asserting types nobody checked.
+An annotation is a statement about the code, and a wrong one is worse than no
+analysis at all.
 
 ## Pint has never been run across the repository — resolved 2026-12-08
 
@@ -117,7 +207,7 @@ clears it. The one-off formatting commit it produced changes nothing but
 whitespace, import order and fully-qualified names, and is kept separate from
 every change around it.
 
-## Article revision history — written, not readable
+## Article revision history — readable since 2026-12-08
 
 `CreateArticleRevision` has run before every article save since the CMS was
 built, and the snapshot it stores is sound: title, subtitle, summary, the four
@@ -133,12 +223,27 @@ Kept rather than removed, because the snapshot is the only record of what a
 story said before an edit, and it costs one row per real change — a dirty check
 was added at the same time, so a no-op save no longer writes a full copy.
 
-To finish it: a read-only relation manager on the article Edit page listing
-revisions by date and author, a diff view against the current record, and a
-restore action authorised by `ArticlePolicy::update` that writes its own
-revision first. The restore is the part that needs care — restoring the body
-without the blocks, or past a status change, would be a worse outcome than the
-bad edit.
+**Built, as specified.** `RevisionsRelationManager` on the article's Edit page
+lists every snapshot by date, author and note, and says of each whether it
+differs from the article as it stands. `compare` renders the diff field by
+field, changed fields first, through `App\Support\RevisionDiff` — blocks and
+sources as readable lines rather than JSON. `restoreRevision` is authorised by
+`ArticlePolicy::update`, which also means a writer cannot restore a story past
+editorial review.
+
+The care the restore needed, resolved rather than deferred:
+
+- **It snapshots the state it replaces first**, with a note naming the revision
+  being restored. A wrong restore has a way back.
+- **It never writes `status` or `published_at`.** `status` is written only by
+  `TransitionArticleStatus`; the snapshot never held it, and the restore does
+  not either. The worse-outcome case — a restore carrying a published story
+  backwards through the pipeline — cannot happen rather than being avoided by
+  care.
+- **Blocks and sources are replaced wholesale, not merged.** A merge would have
+  to know which of two orderings an editor meant, and it does not.
+- **The publish gate is re-evaluated afterwards**, because the summary and the
+  sources are gate rules and a restore can change the answer.
 
 ## Meilisearch
 
@@ -287,31 +392,62 @@ skips Filament's standard CRUD verbs, and fails on a custom method with no call
 site in `app/`, `resources/` or `routes/` would make it permanent. Worth doing;
 not worth the Day 6 slot.
 
-## A test that keeps the orphan sweep honest
+## A test that keeps the orphan sweep honest — built 2026-12-08
 
 `tasks/ORPHAN-SWEEP.md` found four real orphans across eleven categories, by
 greps run by hand. Exactly one of those categories now has a test behind it:
 `PanelAccessTest` fails on a Filament resource with no gate.
 
-The rest — a policy method with no caller, an action with no caller, a Blade
-component nothing renders, a permission nothing checks — were found once and are
-guarded by nothing. A single `tests/Feature/OrphanSweepTest.php` holding those
-four greps as invariants, each with an explicit allow-list for what we have
-decided to keep, would make the sweep permanent instead of remembered.
+**Built.** `tests/Feature/OrphanSweepTest.php` holds the other four as
+invariants, each with an allow-list whose entries carry a reason: a policy
+method with no caller, an Action with no caller, a Blade component nothing
+renders, a permission nothing checks.
 
-Worth a slot. Not worth Day 6.
+It found six dead components on its first run — the category the sweep had
+flagged and nothing guarded. Five were deleted (`ui/link`,
+`article/explore-card`, `data/stat`, `data/market-row`,
+`entity/company-card`), each one duplicated in spirit by a live template with
+its own deliberate shape. The sixth was the finding: `entity/person-card` was
+the only version that read the right column. The team page's hand-rolled copy
+read `role`, which is not a column on `person_translations` — the column is
+`title` — so no one's title had ever rendered on that page. The page now
+renders the component.
 
-## A media library surface
+`x-ads.slot` stays on the allow-list, with the ads ruling as its reason.
+
+## A media library surface — built 2026-12-08
 
 `media.manage` was a permission held by four roles and checked nowhere, because
 there is no media library resource — uploads happen inside the article form and
 are gated on editing the article. The permission is removed rather than left as
 a promise.
 
-When a media library does exist (browse, replace, re-credit, retire an image
-without opening every article that uses it), it brings `media.manage` back with
-something behind it, and social, video and designer stop being read-only panel
-users.
+**Built**, and `media.manage` is back with something behind it: the designer
+and the two editor roles hold it. Browse what we hold, see what each image
+illustrates, fix a credit or alt text without opening the article, and retire
+one.
+
+Two things it deliberately does not do:
+
+- **It creates nothing.** An image arrives attached to the thing it
+  illustrates, and a media row with no owner is a file nothing renders.
+- **It does not replace the bytes under a record.** That would change every
+  rendition and every page using the image at once; replacing a photograph is
+  an upload on the owning record.
+
+The useful filters are the operational ones: **no alt text** and **no credit**.
+The publish gate asks about an article's hero alt text and nothing else, so an
+inline image with none passes every check the project has — and this is the
+only place it can be found.
+
+Retiring is refused while the thing the image illustrates is published
+(`MediaPolicy::delete()` → `Media::belongsToPublishedContent()`): a published
+article's hero or a live issue's cover would leave a hole on a page, and nothing
+else in the panel would say why.
+
+Social and video stay read-only. Neither has a surface of its own yet, and a
+permission is granted when something behind it exists — which is the whole
+reason this entry was here.
 
 ## Footer links stored as literal URLs
 

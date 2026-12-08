@@ -1,12 +1,18 @@
 @props(['section'])
 @php
-    // Reports are articles of type `report` until a reports table exists. The
-    // row shows what a reader gets — a document — rather than pretending a file
-    // is attached when none is.
+    // A report is a document now, with a cover, a file and a page of its own,
+    // so this row leads somewhere: the section rule carries the link to the
+    // reports index rather than ending at four headlines.
     $items = $section['items']->take(4);
 @endphp
 <section aria-labelledby="rail-reports-heading">
-    <x-ui.section-rule :title="$section['title']" id="rail-reports-heading" :tight="true" />
+    <x-ui.section-rule
+        :title="$section['title']"
+        id="rail-reports-heading"
+        :tight="true"
+        :href="route('web.reports.index', app()->getLocale())"
+        :more="__('pages.reports.all')"
+    />
 
     <div>
         @foreach ($items as $article)

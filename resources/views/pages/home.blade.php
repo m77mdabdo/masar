@@ -141,7 +141,7 @@
                 <x-home.video :section="$section" :href="route('web.video.index', $locale)" />
 
             @elseif ($type === 'issue')
-                <x-home.issue :section="$section" :stats="$issueStats" />
+                <x-home.issue :section="$section" :issue="$issue" :cover="$issueCoverStory" :stats="$issueStats" />
 
             @elseif ($type === 'companies')
                 <x-home.companies :section="$section" :href="route('web.home', $locale)" />

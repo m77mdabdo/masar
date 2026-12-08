@@ -12,7 +12,13 @@ use App\Models\User;
  * Point-in-time snapshot, taken before every meaningful update.
  *
  * Stores the editorial substance only — not SEO fields, counters or timestamps,
- * which are either derived or uninteresting to restore.
+ * which are either derived or uninteresting to restore. `status` is absent on
+ * purpose: it is written only by TransitionArticleStatus, and a snapshot that
+ * carried it would let a restore move a story through the pipeline.
+ *
+ * Readable since 2026-12-08: RevisionsRelationManager lists these on the
+ * article's Edit page, RevisionDiff shows what moved, and
+ * RestoreArticleRevision puts one back.
  */
 class CreateArticleRevision
 {
